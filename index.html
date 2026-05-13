@@ -1,0 +1,2192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Digital Scrapbook – Group 2</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&family=Nunito:wght@400;600;700;800&display=swap');
+
+/* ── CSS VARIABLES ── */
+:root {
+  --mario-red:    #E52521;
+  --luigi-green:  #43A047;
+  --toad-blue:    #1565C0;
+  --coin-gold:    #FDD835;
+  --sky-blue:     #5C94FC;
+  --sky-light:    #9DC8FC;
+  --dark-brown:   #5C3317;
+  --light-brown:  #C69C6D;
+  --pipe-green:   #2E7D32;
+  --pipe-light:   #66BB6A;
+  --block-yellow: #F5A623;
+  --block-orange: #E8860A;
+  --cloud-white:  #FFFDE7;
+  --text-dark:    #1A1A2E;
+  --white:        #FFFFFF;
+  --pixel-shadow: 4px 4px 0px #000;
+  --font-pixel:   'Press Start 2P', monospace;
+  --font-vt:      'VT323', monospace;
+  --font-body:    'Nunito', sans-serif;
+}
+
+/* ── RESET & BASE ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  background: var(--sky-blue);
+  color: var(--text-dark);
+  overflow-x: hidden;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Crect x='0' y='8' width='12' height='12' fill='%23E52521'/%3E%3Crect x='2' y='6' width='8' height='4' fill='%23E52521'/%3E%3Crect x='4' y='4' width='6' height='4' fill='%23E52521'/%3E%3Crect x='2' y='8' width='2' height='2' fill='white'/%3E%3Crect x='6' y='8' width='2' height='2' fill='white'/%3E%3C/svg%3E"), auto;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 12px; }
+::-webkit-scrollbar-track { background: var(--dark-brown); }
+::-webkit-scrollbar-thumb { background: var(--mario-red); border: 2px solid #000; }
+
+/* ── PIXEL ART PATTERNS ── */
+.pixel-ground {
+  background: repeating-linear-gradient(
+    90deg,
+    #8B6914 0px, #8B6914 16px,
+    #A0752A 16px, #A0752A 32px
+  );
+  border-top: 4px solid #C69C6D;
+  height: 48px;
+}
+.pixel-sky {
+  background: linear-gradient(180deg, #5C94FC 0%, #9DC8FC 100%);
+}
+.clouds-bg {
+  position: relative;
+  overflow: hidden;
+}
+.cloud {
+  position: absolute;
+  background: var(--white);
+  border-radius: 0;
+  image-rendering: pixelated;
+}
+
+/* ── NAVIGATION ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 9999;
+  background: var(--dark-brown);
+  border-bottom: 4px solid #000;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+}
+.nav-logo {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--coin-gold);
+  text-shadow: 2px 2px 0 #000;
+  letter-spacing: 1px;
+}
+.nav-links {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+}
+.nav-links a {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: var(--white);
+  text-decoration: none;
+  padding: 6px 10px;
+  border: 2px solid transparent;
+  display: block;
+  transition: all 0.1s;
+}
+.nav-links a:hover {
+  background: var(--mario-red);
+  border-color: var(--coin-gold);
+  color: var(--coin-gold);
+}
+.nav-lives {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--coin-gold);
+  display: flex; align-items: center; gap: 6px;
+}
+
+/* ── COIN COUNTER ── */
+.coin-display {
+  position: fixed;
+  top: 64px; right: 16px;
+  z-index: 9998;
+  background: rgba(0,0,0,0.7);
+  border: 3px solid var(--coin-gold);
+  padding: 6px 12px;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--coin-gold);
+}
+
+/* ── SECTIONS ── */
+section {
+  padding-top: 56px;
+  min-height: 100vh;
+}
+
+/* ══════════════════════════════════════════
+   HOME / TITLE SCREEN
+══════════════════════════════════════════ */
+#home {
+  background: var(--sky-blue);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  min-height: 100vh;
+}
+.title-clouds {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+}
+.pixel-cloud {
+  position: absolute;
+  animation: floatCloud linear infinite;
+}
+@keyframes floatCloud {
+  from { transform: translateX(-200px); }
+  to   { transform: translateX(calc(100vw + 200px)); }
+}
+
+.title-screen-inner {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 40px 24px;
+}
+.game-title-box {
+  background: var(--dark-brown);
+  border: 6px solid #000;
+  box-shadow: 8px 8px 0 #000;
+  padding: 32px 48px;
+  margin-bottom: 32px;
+  position: relative;
+}
+.game-title-box::before {
+  content: '';
+  position: absolute;
+  top: 4px; left: 4px; right: 4px; bottom: 4px;
+  border: 3px solid var(--coin-gold);
+  pointer-events: none;
+}
+.game-title {
+  font-family: var(--font-pixel);
+  font-size: clamp(14px, 3vw, 28px);
+  color: var(--coin-gold);
+  text-shadow: 3px 3px 0 var(--mario-red), 6px 6px 0 #000;
+  line-height: 1.6;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+.game-subtitle {
+  font-family: var(--font-pixel);
+  font-size: clamp(8px, 1.5vw, 12px);
+  color: var(--sky-light);
+  text-shadow: 2px 2px 0 #000;
+  animation: blink 1.5s step-end infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+.team-badge {
+  background: var(--mario-red);
+  border: 4px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  padding: 12px 24px;
+  display: inline-block;
+  margin: 16px 0;
+}
+.team-badge-text {
+  font-family: var(--font-pixel);
+  font-size: clamp(7px, 1.5vw, 11px);
+  color: var(--white);
+  text-shadow: 2px 2px 0 #000;
+}
+.mission-scroll {
+  background: #FFF8DC;
+  border: 4px solid var(--dark-brown);
+  box-shadow: 4px 4px 0 #000;
+  padding: 20px 28px;
+  max-width: 680px;
+  margin: 0 auto 24px;
+  position: relative;
+}
+.mission-scroll::before, .mission-scroll::after {
+  content: '📜';
+  position: absolute;
+  font-size: 28px;
+  top: -14px;
+}
+.mission-scroll::before { left: 12px; }
+.mission-scroll::after  { right: 12px; }
+.mission-label {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--mario-red);
+  text-shadow: 1px 1px 0 #000;
+  margin-bottom: 8px;
+  display: block;
+}
+.mission-text {
+  font-family: var(--font-vt);
+  font-size: 22px;
+  color: var(--dark-brown);
+  line-height: 1.5;
+}
+.press-start-btn {
+  font-family: var(--font-pixel);
+  font-size: clamp(9px, 2vw, 14px);
+  color: var(--coin-gold);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-shadow: 2px 2px 0 #000;
+  animation: blink 1s step-end infinite;
+  padding: 12px;
+  letter-spacing: 2px;
+}
+.ground-strip {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+}
+.mario-run {
+  position: absolute;
+  bottom: 48px;
+  font-size: 40px;
+  animation: marioRun 8s linear infinite;
+}
+@keyframes marioRun {
+  from { left: -60px; }
+  to   { left: 110%; }
+}
+.star-scatter {
+  position: absolute;
+  font-size: 20px;
+  animation: starFloat 3s ease-in-out infinite;
+}
+@keyframes starFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%       { transform: translateY(-12px) rotate(180deg); }
+}
+.nav-buttons-home {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+.pipe-btn {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--white);
+  background: var(--pipe-green);
+  border: 4px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  padding: 10px 18px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: transform 0.1s, box-shadow 0.1s;
+  letter-spacing: 1px;
+  text-shadow: 1px 1px 0 #000;
+}
+.pipe-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 #000;
+  background: var(--pipe-light);
+}
+.pipe-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #000;
+}
+.pipe-btn.red  { background: var(--mario-red); }
+.pipe-btn.blue { background: var(--toad-blue); }
+.pipe-btn.gold { background: #B8860B; color: var(--coin-gold); }
+
+/* ══════════════════════════════════════════
+   TEAM PAGE / CHARACTER SELECT
+══════════════════════════════════════════ */
+#team {
+  background: linear-gradient(180deg, #1A1A3E 0%, #16213E 100%);
+  position: relative;
+  padding-bottom: 80px;
+}
+.section-header {
+  text-align: center;
+  padding: 48px 24px 32px;
+  position: relative;
+}
+.section-title {
+  font-family: var(--font-pixel);
+  font-size: clamp(12px, 2.5vw, 20px);
+  color: var(--coin-gold);
+  text-shadow: 3px 3px 0 #000;
+  margin-bottom: 8px;
+}
+.section-sub {
+  font-family: var(--font-vt);
+  font-size: 20px;
+  color: var(--sky-light);
+  letter-spacing: 2px;
+}
+.char-select-screen {
+  background: rgba(0,0,0,0.6);
+  border: 4px solid var(--coin-gold);
+  max-width: 960px;
+  margin: 0 auto 32px;
+  padding: 8px;
+  box-shadow: 0 0 40px rgba(253,216,53,0.3);
+}
+.char-select-header {
+  background: var(--mario-red);
+  border-bottom: 4px solid #000;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.char-select-title {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--white);
+  text-shadow: 2px 2px 0 #000;
+}
+.char-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 4px;
+  padding: 8px;
+}
+.char-card {
+  background: #0D1B4B;
+  border: 3px solid #2244AA;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+.char-card:hover {
+  border-color: var(--coin-gold);
+  background: #1A2E6B;
+  transform: scale(1.02);
+}
+.char-card.selected {
+  border-color: var(--coin-gold);
+  background: #1A2E6B;
+  box-shadow: 0 0 20px var(--coin-gold);
+}
+.char-avatar {
+  font-size: 52px;
+  display: block;
+  text-align: center;
+  margin-bottom: 8px;
+  filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.8));
+}
+.char-name {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--coin-gold);
+  text-shadow: 1px 1px 0 #000;
+  text-align: center;
+  margin-bottom: 6px;
+}
+.char-role {
+  font-family: var(--font-pixel);
+  font-size: 6px;
+  color: var(--sky-light);
+  text-align: center;
+  margin-bottom: 10px;
+}
+.char-bio {
+  font-family: var(--font-vt);
+  font-size: 16px;
+  color: #AAC4FF;
+  line-height: 1.4;
+  border-top: 2px solid #2244AA;
+  padding-top: 8px;
+}
+.char-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 8px;
+}
+.stat-bar {
+  background: #0A1133;
+  border: 2px solid #2244AA;
+  padding: 3px 6px;
+}
+.stat-label {
+  font-family: var(--font-pixel);
+  font-size: 5px;
+  color: #6699FF;
+  display: block;
+}
+.stat-fill {
+  height: 6px;
+  background: var(--luigi-green);
+  margin-top: 2px;
+  position: relative;
+}
+.stat-fill::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 30%;
+  height: 100%;
+  background: rgba(255,255,255,0.3);
+}
+.platform-note {
+  background: rgba(0,0,0,0.5);
+  border: 3px solid var(--toad-blue);
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.platform-icon { font-size: 36px; flex-shrink: 0; }
+.platform-text { font-family: var(--font-vt); font-size: 20px; color: #9DC8FC; line-height: 1.5; }
+.platform-title { font-family: var(--font-pixel); font-size: 9px; color: var(--toad-blue); margin-bottom: 6px; display: block; }
+
+/* ══════════════════════════════════════════
+   OVERWORLD MAP
+══════════════════════════════════════════ */
+#overworld {
+  background: linear-gradient(180deg, #87CEEB 0%, #A8D8EA 60%, #7CBA6E 60%, #5A9A4A 100%);
+  padding-bottom: 80px;
+  min-height: 100vh;
+}
+.overworld-bg {
+  background-image:
+    radial-gradient(ellipse 80px 40px at 15% 20%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 100%),
+    radial-gradient(ellipse 60px 30px at 35% 15%, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 100%),
+    radial-gradient(ellipse 100px 50px at 65% 25%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 100%),
+    radial-gradient(ellipse 70px 35px at 85% 18%, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 100%);
+}
+.world-map {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px 40px;
+  position: relative;
+}
+.map-path {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+}
+.world-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 24px;
+  margin-bottom: 24px;
+}
+.world-node {
+  background: var(--dark-brown);
+  border: 4px solid #000;
+  box-shadow: 6px 6px 0 #000;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.15s;
+  text-decoration: none;
+  display: block;
+}
+.world-node:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 #000; }
+.world-header {
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.world-num {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--coin-gold);
+  text-shadow: 1px 1px 0 #000;
+  white-space: nowrap;
+}
+.world-body { padding: 12px 14px; background: #FFF8DC; }
+.world-char { font-size: 32px; float: right; }
+.world-member-name {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--dark-brown);
+  margin-bottom: 6px;
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+}
+.world-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+.level-chip {
+  font-family: var(--font-pixel);
+  font-size: 5px;
+  padding: 3px 6px;
+  border: 2px solid #000;
+  color: var(--white);
+  text-shadow: 1px 1px 0 #000;
+}
+.lc-phys { background: var(--mario-red); }
+.lc-soc  { background: var(--toad-blue); }
+.lc-spir { background: #7B1FA2; }
+.lc-dig  { background: #00838F; }
+.lc-fut  { background: var(--coin-gold); color: #333; }
+
+/* ══════════════════════════════════════════
+   ENTRY PAGES / LEVELS
+══════════════════════════════════════════ */
+#entries {
+  background: linear-gradient(180deg, #1B1B3A 0%, #0D0D1F 100%);
+  padding-bottom: 80px;
+}
+.entries-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.member-section {
+  margin-bottom: 60px;
+}
+.member-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+  background: rgba(255,255,255,0.05);
+  border: 3px solid rgba(255,255,255,0.1);
+  padding: 20px;
+  border-left: 6px solid var(--coin-gold);
+}
+.member-emoji { font-size: 56px; }
+.member-info-block { flex: 1; }
+.member-title {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: var(--coin-gold);
+  text-shadow: 2px 2px 0 #000;
+  margin-bottom: 4px;
+}
+.member-sub {
+  font-family: var(--font-vt);
+  font-size: 20px;
+  color: #9DC8FC;
+}
+.journal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+/* Question Block */
+.q-block {
+  position: relative;
+  background: var(--block-yellow);
+  border: 4px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  padding: 0;
+  overflow: hidden;
+  transition: transform 0.1s;
+}
+.q-block:hover { transform: translateY(-4px); }
+.q-block::before {
+  content: '?';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-pixel);
+  font-size: 80px;
+  color: rgba(0,0,0,0.05);
+  pointer-events: none;
+  z-index: 0;
+}
+.q-block-header {
+  background: var(--block-orange);
+  border-bottom: 4px solid #000;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+.q-block-icon { font-size: 20px; }
+.q-block-title {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--white);
+  text-shadow: 1px 1px 0 #000;
+}
+.q-block-body {
+  padding: 18px;
+  position: relative;
+  z-index: 1;
+}
+.dialogue-box {
+  background: #FFF8DC;
+  border: 3px solid #000;
+  padding: 16px;
+  position: relative;
+  margin-top: 4px;
+}
+.dialogue-box::before {
+  content: '▶';
+  position: absolute;
+  top: -14px;
+  left: 16px;
+  font-size: 16px;
+  color: #000;
+}
+.dialogue-text {
+  font-family: var(--font-vt);
+  font-size: 26px;
+  color: var(--dark-brown);
+  line-height: 1.6;
+}
+/* Aspect color variants */
+.q-block.phys { background: #FFCDD2; }
+.q-block.phys .q-block-header { background: var(--mario-red); }
+.q-block.soc  { background: #BBDEFB; }
+.q-block.soc  .q-block-header { background: var(--toad-blue); }
+.q-block.spir { background: #E1BEE7; }
+.q-block.spir .q-block-header { background: #7B1FA2; }
+.q-block.dig  { background: #B2DFDB; }
+.q-block.dig  .q-block-header { background: #00695C; }
+.q-block.fut  { background: var(--block-yellow); }
+.q-block.fut  .q-block-header { background: var(--block-orange); }
+
+/* ══════════════════════════════════════════
+   CASTLE / COLLABORATIVE REFLECTION
+══════════════════════════════════════════ */
+#castle {
+  background: linear-gradient(180deg, #FF7043 0%, #BF360C 40%, #4E342E 100%);
+  padding-bottom: 80px;
+  position: relative;
+  overflow: hidden;
+}
+.castle-sky {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 40%;
+  background: linear-gradient(180deg, #1A0A00 0%, #BF360C 100%);
+  overflow: hidden;
+}
+.lava-bubble {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--coin-gold);
+  opacity: 0.6;
+  animation: bubbleRise linear infinite;
+}
+@keyframes bubbleRise {
+  from { transform: translateY(0) scale(1); opacity: 0.6; }
+  to   { transform: translateY(-120px) scale(0.3); opacity: 0; }
+}
+.castle-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.flagpole-area {
+  text-align: center;
+  padding: 40px 0;
+  position: relative;
+}
+.flagpole {
+  display: inline-block;
+  position: relative;
+}
+.flagpole-pole {
+  width: 8px;
+  height: 160px;
+  background: #9E9E9E;
+  border: 3px solid #000;
+  margin: 0 auto;
+  position: relative;
+}
+.flagpole-ball {
+  width: 20px;
+  height: 20px;
+  background: var(--coin-gold);
+  border: 3px solid #000;
+  border-radius: 50%;
+  position: absolute;
+  top: -10px;
+  left: -6px;
+  box-shadow: 0 0 10px var(--coin-gold);
+}
+.flagpole-flag {
+  position: absolute;
+  top: 4px;
+  left: 11px;
+  width: 60px;
+  height: 40px;
+  background: var(--luigi-green);
+  border: 3px solid #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: flagWave 2s ease-in-out infinite alternate;
+  transform-origin: left center;
+}
+@keyframes flagWave {
+  from { transform: skewY(-2deg); }
+  to   { transform: skewY(2deg); }
+}
+.flag-text { font-family: var(--font-pixel); font-size: 6px; color: #fff; text-shadow: 1px 1px 0 #000; }
+.castle-title {
+  font-family: var(--font-pixel);
+  font-size: clamp(12px, 2.5vw, 18px);
+  color: var(--coin-gold);
+  text-shadow: 3px 3px 0 #000;
+  margin: 24px 0 16px;
+}
+.castle-card {
+  background: rgba(0,0,0,0.7);
+  border: 5px solid var(--coin-gold);
+  box-shadow: 0 0 40px rgba(253,216,53,0.4), 8px 8px 0 #000;
+  padding: 32px;
+  margin-bottom: 24px;
+  position: relative;
+}
+.castle-card::before {
+  content: '🏰';
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 36px;
+  filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.8));
+}
+.castle-prompt {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--mario-red);
+  text-shadow: 1px 1px 0 #000;
+  margin-bottom: 16px;
+  display: block;
+}
+.castle-reflection {
+  font-family: var(--font-vt);
+  font-size: 22px;
+  color: #FFD180;
+  line-height: 1.6;
+}
+.member-reflection-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 32px;
+}
+.reflect-card {
+  background: rgba(255,255,255,0.1);
+  border: 3px solid rgba(255,255,255,0.2);
+  padding: 16px;
+  position: relative;
+}
+.reflect-card-avatar { font-size: 32px; margin-bottom: 8px; display: block; }
+.reflect-card-name {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: var(--coin-gold);
+  margin-bottom: 8px;
+  text-shadow: 1px 1px 0 #000;
+}
+.reflect-card-text {
+  font-family: var(--font-vt);
+  font-size: 17px;
+  color: #FFCCBC;
+  line-height: 1.5;
+}
+.victory-banner {
+  text-align: center;
+  padding: 40px 20px;
+  border-top: 4px solid var(--coin-gold);
+  margin-top: 40px;
+}
+.victory-text {
+  font-family: var(--font-pixel);
+  font-size: clamp(10px, 2vw, 16px);
+  color: var(--coin-gold);
+  text-shadow: 3px 3px 0 #000;
+  animation: victoryPulse 1.5s ease-in-out infinite;
+  line-height: 2;
+}
+@keyframes victoryPulse {
+  0%, 100% { text-shadow: 3px 3px 0 #000, 0 0 20px var(--coin-gold); }
+  50%       { text-shadow: 3px 3px 0 #000, 0 0 40px var(--coin-gold); }
+}
+.score-display {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.score-item {
+  background: rgba(0,0,0,0.5);
+  border: 3px solid var(--coin-gold);
+  padding: 12px 20px;
+  text-align: center;
+}
+.score-label {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: #aaa;
+  display: block;
+  margin-bottom: 4px;
+}
+.score-value {
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  color: var(--coin-gold);
+  text-shadow: 2px 2px 0 #000;
+}
+
+/* ══════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════ */
+footer {
+  background: var(--dark-brown);
+  border-top: 6px solid #000;
+  padding: 24px;
+  text-align: center;
+}
+.footer-text {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: #888;
+  text-shadow: 1px 1px 0 #000;
+  line-height: 2;
+}
+.footer-text span { color: var(--coin-gold); }
+
+/* ══════════════════════════════════════════
+   PIXEL DECORATIONS
+══════════════════════════════════════════ */
+.mushroom { display: inline-block; }
+.coin-spin {
+  display: inline-block;
+  animation: coinSpin 1s linear infinite;
+}
+@keyframes coinSpin {
+  0%   { transform: scaleX(1); }
+  25%  { transform: scaleX(0.3); }
+  50%  { transform: scaleX(0.1); }
+  75%  { transform: scaleX(0.3); }
+  100% { transform: scaleX(1); }
+}
+.pixel-border {
+  image-rendering: pixelated;
+  border-image: repeating-linear-gradient(
+    90deg,
+    #000 0px, #000 4px,
+    var(--coin-gold) 4px, var(--coin-gold) 8px
+  ) 4;
+  border-width: 4px;
+  border-style: solid;
+}
+/* Ground bricks pattern */
+.brick-bg {
+  background-image:
+    linear-gradient(rgba(0,0,0,0.15) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,0,0,0.15) 1px, transparent 1px);
+  background-size: 32px 16px;
+  background-color: var(--mario-red);
+}
+/* Twinkling stars */
+.stars-bg {
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, white 0%, transparent 100%),
+    radial-gradient(1px 1px at 30% 60%, white 0%, transparent 100%),
+    radial-gradient(2px 2px at 50% 30%, white 0%, transparent 100%),
+    radial-gradient(1px 1px at 70% 80%, white 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 10%, white 0%, transparent 100%),
+    radial-gradient(1px 1px at 15% 70%, white 0%, transparent 100%),
+    radial-gradient(2px 2px at 55% 90%, white 0%, transparent 100%),
+    radial-gradient(1px 1px at 80% 45%, white 0%, transparent 100%);
+}
+
+/* ── MEDIA ── */
+.media-embed {
+  background: #000;
+  border: 4px solid #000;
+  padding: 8px;
+  margin-top: 12px;
+  position: relative;
+}
+.media-placeholder {
+  background: #111;
+  border: 3px dashed #444;
+  padding: 20px;
+  text-align: center;
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+}
+.media-placeholder-icon { font-size: 28px; }
+.media-placeholder-text {
+  font-family: var(--font-pixel);
+  font-size: 6px;
+  color: #666;
+}
+.media-controls {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+.media-btn {
+  font-family: var(--font-pixel);
+  font-size: 6px;
+  color: var(--white);
+  background: var(--dark-brown);
+  border: 2px solid #000;
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.media-btn:hover { background: var(--mario-red); }
+
+/* ── TOOLTIP ── */
+[data-tip] { position: relative; }
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #000;
+  border: 2px solid var(--coin-gold);
+  padding: 4px 8px;
+  font-family: var(--font-pixel);
+  font-size: 6px;
+  color: var(--coin-gold);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  z-index: 100;
+}
+[data-tip]:hover::after { opacity: 1; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 640px) {
+  .nav-links { display: none; }
+  .char-grid { grid-template-columns: 1fr; }
+  .journal-grid { grid-template-columns: 1fr; }
+  .member-reflection-cards { grid-template-columns: 1fr 1fr; }
+}
+
+/* ── SCROLL ANIMATIONS ── */
+.fade-in {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── PHOTO AVATAR SLOTS ── */
+.photo-img {
+  display: block;
+  margin: 0 auto 8px;
+  object-fit: cover;
+  border: 3px solid var(--coin-gold);
+  box-shadow: 3px 3px 0 #000;
+  background: #1A2E6B;
+  image-rendering: auto;
+}
+/* char-card avatar size */
+.char-card .photo-img  { width: 72px; height: 72px; border-radius: 50%; }
+/* member header size */
+.member-header .photo-img { width: 64px; height: 64px; border-radius: 50%; }
+/* reflect-card size */
+.reflect-card .photo-img { width: 48px; height: 48px; border-radius: 50%; }
+/* world map node size */
+.world-body .photo-img  { width: 40px; height: 40px; border-radius: 50%; float: right; margin: 0 0 4px 8px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     NAVIGATION
+═══════════════════════════════════════ -->
+<nav>
+  <div class="nav-logo">⭐ DSB:GE ⭐</div>
+  <ul class="nav-links">
+    <li><a href="#home">🏠 HOME</a></li>
+    <li><a href="#team">👥 TEAM</a></li>
+    <li><a href="#overworld">🗺️ MAP</a></li>
+    <li><a href="#entries">📖 LEVELS</a></li>
+    <li><a href="#castle">🏰 CASTLE</a></li>
+  </ul>
+  <div class="nav-lives">🍄×3 &nbsp; <span class="coin-spin">🪙</span>×00</div>
+</nav>
+
+<div class="coin-display">🪙 × <span id="coinCount">00</span></div>
+
+<!-- ═══════════════════════════════════════
+     HOME / TITLE SCREEN
+═══════════════════════════════════════ -->
+<section id="home">
+  <!-- Animated clouds -->
+  <div class="title-clouds" aria-hidden="true">
+    <span class="pixel-cloud" style="top:12%;animation-duration:18s;animation-delay:0s;font-size:40px;">☁️</span>
+    <span class="pixel-cloud" style="top:22%;animation-duration:24s;animation-delay:-6s;font-size:28px;">☁️</span>
+    <span class="pixel-cloud" style="top:35%;animation-duration:20s;animation-delay:-10s;font-size:50px;">☁️</span>
+    <span class="pixel-cloud" style="top:8%;animation-duration:16s;animation-delay:-3s;font-size:35px;">☁️</span>
+    <span class="pixel-cloud" style="top:50%;animation-duration:22s;animation-delay:-8s;font-size:24px;">☁️</span>
+  </div>
+
+  <!-- Stars -->
+  <span class="star-scatter" style="top:15%;left:8%;animation-delay:0s;">⭐</span>
+  <span class="star-scatter" style="top:25%;right:10%;animation-delay:0.5s;">🌟</span>
+  <span class="star-scatter" style="top:60%;left:5%;animation-delay:1s;">⭐</span>
+  <span class="star-scatter" style="top:70%;right:8%;animation-delay:1.5s;">🌟</span>
+
+  <div class="title-screen-inner">
+    <div class="game-title-box">
+      <div class="game-title">DIGITAL<br>SCRAPBOOK</div>
+      <div class="game-subtitle">✦ GROUP 2 ✦</div>
+    </div>
+
+    <div class="team-badge">
+      <div class="team-badge-text">👾 TEAM: susMARIOsep 👾</div>
+    </div>
+
+    <div class="mission-scroll">
+      <span class="mission-label">── MISSION STATEMENT ──</span>
+      <p class="mission-text">
+        We are a group of digital explorers united by curiosity and code.
+        Our mission: to map the vast landscapes of the self — physical, social,
+        spiritual, digital, and future — and share what we discover along the way.
+        Every player brings a unique power-up to this adventure.
+      </p>
+    </div>
+
+    <div class="nav-buttons-home">
+      <a href="#team"      class="pipe-btn blue">👥 CHARACTER SELECT</a>
+      <a href="#overworld" class="pipe-btn">🗺️ OVERWORLD MAP</a>
+      <a href="#entries"   class="pipe-btn red">📖 ENTER LEVELS</a>
+      <a href="#castle"    class="pipe-btn gold">🏰 THE CASTLE</a>
+    </div>
+
+    <button class="press-start-btn" onclick="document.getElementById('team').scrollIntoView({behavior:'smooth'})">
+      ▶ PRESS START ◀
+    </button>
+  </div>
+
+  <!-- Ground -->
+  <div class="ground-strip">
+    <div class="mario-run"><img src="mario.gif" alt="Mario" /></div>
+    <div class="pixel-ground"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     TEAM PAGE / CHARACTER SELECT
+═══════════════════════════════════════ -->
+<section id="team">
+  <div class="section-header">
+    <div class="section-title">── CHARACTER SELECT ──</div>
+    <div class="section-sub">Choose your teammate to learn more!</div>
+  </div>
+
+  <div class="char-select-screen fade-in">
+    <div class="char-select-header">
+      <span style="font-size:20px;">🎮</span>
+      <span class="char-select-title">WHO ARE WE? — IDENTITY PAGE</span>
+      <span style="margin-left:auto;font-family:var(--font-pixel);font-size:7px;color:var(--coin-gold);">7 PLAYERS</span>
+    </div>
+
+    <div class="char-grid">
+      <!-- Member 1 -->
+      <div class="char-card" onclick="addCoin()">
+        <img src="Manlapaz.jpg" id="photo-m1-char" class="photo-img" alt="Member photo">
+        <div class="char-name"> Manlapaz, Jhon Benedict</div>
+        <div class="char-role">TEAM LEAD / EDITOR</div>
+        <div class="char-bio">
+         Hi! I’m Benedict, the Leader of this project. Hope this platform helps you know more about yourself.
+        </div>
+        <div class="char-stats">
+          <div class="stat-bar"><span class="stat-label">CREATIVITY</span><div class="stat-fill" style="width:90%"></div></div>
+          <div class="stat-bar"><span class="stat-label">TECH SKILL</span><div class="stat-fill" style="width:80%"></div></div>
+          <div class="stat-bar"><span class="stat-label">TEAMWORK</span><div class="stat-fill" style="width:95%"></div></div>
+          <div class="stat-bar"><span class="stat-label">REFLECTION</span><div class="stat-fill" style="width:85%"></div></div>
+        </div>
+      </div>
+      <!-- Member 2 -->
+      <div class="char-card" onclick="addCoin()">
+        <img src="cid.jpg" id="photo-m2-char" class="photo-img" alt="Member photo">
+        <div class="char-name">Sidmanao, Juhn Lie</div>
+        <div class="char-role">PROGRAMMER</div>
+        <div class="char-bio">Hi, I'm Juhn Lie you can call me Cid, the Programmer of this project.</div>
+        <div class="char-stats">
+          <div class="stat-bar"><span class="stat-label">CREATIVITY</span><div class="stat-fill" style="width:95%"></div></div>
+          <div class="stat-bar"><span class="stat-label">TECH SKILL</span><div class="stat-fill" style="width:70%"></div></div>
+          <div class="stat-bar"><span class="stat-label">TEAMWORK</span><div class="stat-fill" style="width:88%"></div></div>
+          <div class="stat-bar"><span class="stat-label">REFLECTION</span><div class="stat-fill" style="width:80%"></div></div>
+        </div>
+      </div>
+      <!-- Member 3 -->
+      <div class="char-card" onclick="addCoin()">
+        <img src="lord.jpg" id="photo-m3-char" class="photo-img" alt="Member photo">
+        <div class="char-name">Macaya, Lord Janiery </div>
+        <div class="char-role">CONTENT WRITER</div>
+        <div class="char-bio">Hello, Everyone! I am Lord Janiery T. Macaya, you can call me "Lord". I am the content writer, I hope our work helps you guys! Remember to always live and love yourself! I miss her so much.</div>
+        <div class="char-stats">
+          <div class="stat-bar"><span class="stat-label">CREATIVITY</span><div class="stat-fill" style="width:75%"></div></div>
+          <div class="stat-bar"><span class="stat-label">TECH SKILL</span><div class="stat-fill" style="width:65%"></div></div>
+          <div class="stat-bar"><span class="stat-label">TEAMWORK</span><div class="stat-fill" style="width:92%"></div></div>
+          <div class="stat-bar"><span class="stat-label">REFLECTION</span><div class="stat-fill" style="width:95%"></div></div>
+        </div>
+      </div>
+      <!-- Member 4 -->
+      <div class="char-card" onclick="addCoin()">
+        <img src="gab2.jpg" id="photo-m4-char" class="photo-img" alt="Member photo">
+        <div class="char-name">Mintac, Gabriel</div>
+        <div class="char-role">CONTENT WRITER</div>
+        <div class="char-bio">Hi! I'm gab, I wish that after reading what's inside this project will motivate you.</div>
+        <div class="char-stats">
+          <div class="stat-bar"><span class="stat-label">CREATIVITY</span><div class="stat-fill" style="width:82%"></div></div>
+          <div class="stat-bar"><span class="stat-label">TECH SKILL</span><div class="stat-fill" style="width:88%"></div></div>
+          <div class="stat-bar"><span class="stat-label">TEAMWORK</span><div class="stat-fill" style="width:78%"></div></div>
+          <div class="stat-bar"><span class="stat-label">REFLECTION</span><div class="stat-fill" style="width:90%"></div></div>
+        </div>
+      </div>
+      <!-- Member 5 -->
+      <div class="char-card" onclick="addCoin()">
+        <img src="raevin.jpg" id="photo-m5-char" class="photo-img" alt="Member photo">
+        <div class="char-name">Constantino, Raevin</div>
+        <div class="char-role">MULTIMEDIA EDITOR</div>
+        <div class="char-bio">Hi!, I am Raevin, the multimedia editor. I enjoy improving my editing skills and creating quality outputs. My hobbies are playing online games. Even if I am already hurting, it is okay because I love her anyway.</div>
+        <div class="char-stats">
+          <div class="stat-bar"><span class="stat-label">CREATIVITY</span><div class="stat-fill" style="width:98%"></div></div>
+          <div class="stat-bar"><span class="stat-label">TECH SKILL</span><div class="stat-fill" style="width:75%"></div></div>
+          <div class="stat-bar"><span class="stat-label">TEAMWORK</span><div class="stat-fill" style="width:85%"></div></div>
+          <div class="stat-bar"><span class="stat-label">REFLECTION</span><div class="stat-fill" style="width:72%"></div></div>
+        </div>
+      </div>
+      <!-- Member 6 -->
+      <div class="char-card" onclick="addCoin()">
+        <img src="lengcon2.jpg" id="photo-m6-char" class="photo-img" alt="Member photo">
+        <div class="char-name">Ojano, Lincoln Xavier</div>
+        <div class="char-role">VISUAL DESIGNER</div>
+        <div class="char-bio">Hi! I’m Lincoln, the Visual Designer for this project. I focus on creating the "look and feel" that makes our ideas easy to understand and beautiful to look at. I hope the design of this platform makes your experience smooth and inspiring!</div>
+        <div class="char-stats">
+          <div class="stat-bar"><span class="stat-label">CREATIVITY</span><div class="stat-fill" style="width:70%"></div></div>
+          <div class="stat-bar"><span class="stat-label">TECH SKILL</span><div class="stat-fill" style="width:85%"></div></div>
+          <div class="stat-bar"><span class="stat-label">TEAMWORK</span><div class="stat-fill" style="width:98%"></div></div>
+          <div class="stat-bar"><span class="stat-label">REFLECTION</span><div class="stat-fill" style="width:80%"></div></div>
+        </div>
+      </div>
+      <!-- Member 7 -->
+      <div class="char-card" onclick="addCoin()">
+        <img src="sunjiwo.jpeg" id="photo-m7-char" class="photo-img" alt="Member photo">
+        <div class="char-name">Ramirez, John Ralph</div>
+        <div class="char-role">VISUAL DESIGNER</div>
+        <div class="char-bio">Hi, I'm John Ralph. I’m the Visual Designer behind the interface. My goal was to make every part of this project feel connected and professional. Enjoy exploring the space we’ve built for you!</div>
+        <div class="char-stats">
+          <div class="stat-bar"><span class="stat-label">CREATIVITY</span><div class="stat-fill" style="width:78%"></div></div>
+          <div class="stat-bar"><span class="stat-label">TECH SKILL</span><div class="stat-fill" style="width:82%"></div></div>
+          <div class="stat-bar"><span class="stat-label">TEAMWORK</span><div class="stat-fill" style="width:90%"></div></div>
+          <div class="stat-bar"><span class="stat-label">REFLECTION</span><div class="stat-fill" style="width:93%"></div></div>
+        </div>
+      </div>
+    </div><!-- end char-grid -->
+  </div><!-- end char-select-screen -->
+
+  <div class="platform-note fade-in" style="margin-top:24px;">
+    <div class="platform-icon">🖥️</div>
+    <div>
+      <span class="platform-title">── SYSTEM DISTRIBUTION ──</span>
+      <p class="platform-text">
+        We chose a coded website as our platform because it gave us total creative 
+        freedom to express our digital selves through design, interaction, and code. 
+        Manlapaz is the Team Editor, Sidmanao is the Programmer, Macaya and Mintac is the Content Writers, 
+        Constantino produced multimedia assets, and Ojano and Ramirez managed Visual Design.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     OVERWORLD MAP
+═══════════════════════════════════════ -->
+<section id="overworld" class="overworld-bg">
+  <div class="section-header">
+    <div class="section-title" style="color:var(--dark-brown);text-shadow:2px 2px 0 rgba(0,0,0,0.4);">── OVERWORLD MAP ──</div>
+    <div class="section-sub" style="color:var(--dark-brown);">Select a World to explore a member's journey</div>
+  </div>
+
+  <div class="world-map fade-in">
+    <div class="world-row">
+      <!-- World 1 -->
+      <a href="#entries" class="world-node" style="border-color:var(--mario-red);" onclick="addCoin()">
+        <div class="world-header" style="background:var(--mario-red);">
+          <span class="world-num">WORLD 1</span>
+          <span style="font-family:var(--font-pixel);font-size:6px;color:#fff;margin-left:auto;">Manlapaz</span>
+        </div>
+        <div class="world-body">
+          <img src="Manlapaz.jpg" id="photo-m1-world" class="photo-img" alt="Member photo">
+          <div class="world-member-name">Manlapaz, Jhon Benedict</div>
+          <p style="font-family:var(--font-vt);font-size:15px;color:#555;margin-bottom:8px;">
+            The Captain’s Command — where vision anchors every detail.
+          </p>
+          <div class="world-levels">
+            <span class="level-chip lc-phys">1-1 BODY</span>
+            <span class="level-chip lc-soc">1-2 SOCIAL</span>
+            <span class="level-chip lc-spir">1-3 SPIRIT</span>
+            <span class="level-chip lc-dig">1-4 DIGITAL</span>
+            <span class="level-chip lc-fut">1-5 FUTURE</span>
+          </div>
+        </div>
+      </a>
+      <!-- World 2 -->
+      <a href="#entries" class="world-node" style="border-color:var(--luigi-green);" onclick="addCoin()">
+        <div class="world-header" style="background:var(--luigi-green);">
+          <span class="world-num">WORLD 2</span>
+          <span style="font-family:var(--font-pixel);font-size:6px;color:#fff;margin-left:auto;">Sidmanao</span>
+        </div>
+        <div class="world-body">
+          <img src="cid.jpg" id="photo-m2-world" class="photo-img" alt="Member photo">
+          <div class="world-member-name">Sidmanao, Juhn Lie</div>
+          <p style="font-family:var(--font-vt);font-size:15px;color:#555;margin-bottom:8px;">
+            The Coder’s Kingdom — where logic meets creativity.
+          </p>
+          <div class="world-levels">
+            <span class="level-chip lc-phys">2-1 BODY</span>
+            <span class="level-chip lc-soc">2-2 SOCIAL</span>
+            <span class="level-chip lc-spir">2-3 SPIRIT</span>
+            <span class="level-chip lc-dig">2-4 DIGITAL</span>
+            <span class="level-chip lc-fut">2-5 FUTURE</span>
+          </div>
+        </div>
+      </a>
+      <!-- World 3 -->
+      <a href="#entries" class="world-node" style="border-color:var(--toad-blue);" onclick="addCoin()">
+        <div class="world-header" style="background:var(--toad-blue);">
+          <span class="world-num">WORLD 3</span>
+          <span style="font-family:var(--font-pixel);font-size:6px;color:#fff;margin-left:auto;">Macaya</span>
+        </div>
+        <div class="world-body">
+          <img src="lord.jpg" id="photo-m3-world" class="photo-img" alt="Member photo">
+          <div class="world-member-name">Macaya, Lord Janiery</div>
+          <p style="font-family:var(--font-vt);font-size:15px;color:#555;margin-bottom:8px;">
+            The Scribe’s Sanctuary — where words weave into worlds.
+          </p>
+          <div class="world-levels">
+            <span class="level-chip lc-phys">3-1 BODY</span>
+            <span class="level-chip lc-soc">3-2 SOCIAL</span>
+            <span class="level-chip lc-spir">3-3 SPIRIT</span>
+            <span class="level-chip lc-dig">3-4 DIGITAL</span>
+            <span class="level-chip lc-fut">3-5 FUTURE</span>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="world-row">
+      <!-- World 4 -->
+      <a href="#entries" class="world-node" style="border-color:#7B1FA2;" onclick="addCoin()">
+        <div class="world-header" style="background:#7B1FA2;">
+          <span class="world-num">WORLD 4</span>
+          <span style="font-family:var(--font-pixel);font-size:6px;color:#fff;margin-left:auto;">Mintac</span>
+        </div>
+        <div class="world-body">
+          <img src="gab2.jpg" id="photo-m4-world" class="photo-img" alt="Member photo">
+          <div class="world-member-name">Mintac, Gabriel</div>
+          <p style="font-family:var(--font-vt);font-size:15px;color:#555;margin-bottom:8px;">
+            The Storyteller’s Studio — where ideas find their voice.
+          </p>
+          <div class="world-levels">
+            <span class="level-chip lc-phys">4-1 BODY</span>
+            <span class="level-chip lc-soc">4-2 SOCIAL</span>
+            <span class="level-chip lc-spir">4-3 SPIRIT</span>
+            <span class="level-chip lc-dig">4-4 DIGITAL</span>
+            <span class="level-chip lc-fut">4-5 FUTURE</span>
+          </div>
+        </div>
+      </a>
+      <!-- World 5 -->
+      <a href="#entries" class="world-node" style="border-color:#00838F;" onclick="addCoin()">
+        <div class="world-header" style="background:#00838F;">
+          <span class="world-num">WORLD 5</span>
+          <span style="font-family:var(--font-pixel);font-size:6px;color:#fff;margin-left:auto;">Constantino</span>
+        </div>
+        <div class="world-body">
+          <img src="raevin.jpg" id="photo-m5-world" class="photo-img" alt="Member photo">
+          <div class="world-member-name">Constantino, Raevin</div>
+          <p style="font-family:var(--font-vt);font-size:15px;color:#555;margin-bottom:8px;">
+            The Producer’s Pulse — where motion meets melody.
+          </p>
+          <div class="world-levels">
+            <span class="level-chip lc-phys">5-1 BODY</span>
+            <span class="level-chip lc-soc">5-2 SOCIAL</span>
+            <span class="level-chip lc-spir">5-3 SPIRIT</span>
+            <span class="level-chip lc-dig">5-4 DIGITAL</span>
+            <span class="level-chip lc-fut">5-5 FUTURE</span>
+          </div>
+        </div>
+      </a>
+      <!-- World 6 -->
+      <a href="#entries" class="world-node" style="border-color:var(--coin-gold);" onclick="addCoin()">
+        <div class="world-header" style="background:#B8860B;">
+          <span class="world-num">WORLD 6</span>
+          <span style="font-family:var(--font-pixel);font-size:6px;color:#fff;margin-left:auto;">Ojano</span>
+        </div>
+        <div class="world-body">
+          <img src="lengcon2.jpg" id="photo-m6-world" class="photo-img" alt="Member photo">
+          <div class="world-member-name">Ojano, Lincoln Xavier</div>
+          <p style="font-family:var(--font-vt);font-size:15px;color:#555;margin-bottom:8px;">
+            The Artist’s Canvas — painted in color and feeling.
+          </p>
+          <div class="world-levels">
+            <span class="level-chip lc-phys">6-1 BODY</span>
+            <span class="level-chip lc-soc">6-2 SOCIAL</span>
+            <span class="level-chip lc-spir">6-3 SPIRIT</span>
+            <span class="level-chip lc-dig">6-4 DIGITAL</span>
+            <span class="level-chip lc-fut">6-5 FUTURE</span>
+          </div>
+        </div>
+      </a>
+      <!-- World 7 -->
+      <a href="#entries" class="world-node" style="border-color:#FF7043;" onclick="addCoin()">
+        <div class="world-header" style="background:#BF360C;">
+          <span class="world-num">WORLD 7</span>
+          <span style="font-family:var(--font-pixel);font-size:6px;color:#fff;margin-left:auto;">Ramirez</span>
+        </div>
+        <div class="world-body">
+          <img src="sunjiwo.jpeg" id="photo-m7-world" class="photo-img" alt="Member photo">
+          <div class="world-member-name">Ramirez, John Ralph</div>
+          <p style="font-family:var(--font-vt);font-size:15px;color:#555;margin-bottom:8px;">
+            The Architect’s Atelier — where form follows function.
+          </p>
+          <div class="world-levels">
+            <span class="level-chip lc-phys">7-1 BODY</span>
+            <span class="level-chip lc-soc">7-2 SOCIAL</span>
+            <span class="level-chip lc-spir">7-3 SPIRIT</span>
+            <span class="level-chip lc-dig">7-4 DIGITAL</span>
+            <span class="level-chip lc-fut">7-5 FUTURE</span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     ENTRY PAGES / THE LEVELS
+═══════════════════════════════════════ -->
+<section id="entries" class="stars-bg">
+  <div class="section-header">
+    <div class="section-title">── SELF REPOSITORIES ──</div>
+    <div class="section-sub">Journal Entries • The Five Aspects</div>
+  </div>
+
+  <div class="entries-container">
+
+    <!-- ── MEMBER 1 ── -->
+    <div class="member-section fade-in">
+      <div class="member-header" style="border-left-color:var(--mario-red);">
+        <img src="Manlapaz.jpg" id="photo-m1-hdr" class="photo-img" alt="Member photo">
+        <div class="member-info-block">
+          <div class="member-title" style="color:var(--mario-red);">WORLD 1 — Manlapaz, Jhon Benedict</div>
+          <div class="member-sub">Jhon Benedict • BSIT-1-15 • 19</div>
+        </div>
+        <span style="font-family:var(--font-pixel);font-size:10px;color:var(--coin-gold);">W1</span>
+      </div>
+
+      <!-- Who I Am / My Journey / How I See Myself -->
+      <div style="margin-bottom:20px;" class="q-block" style="max-width:100%;">
+        <div class="q-block" style="background:#e8f5e9;border:4px solid #000;box-shadow:4px 4px 0 #000;padding:0;margin-bottom:16px;">
+          <div class="q-block-header" style="background:var(--mario-red);">
+            <span class="q-block-icon">👤</span>
+            <span class="q-block-title">WHO I AM</span>
+          </div>
+          <div class="q-block-body">
+            <div class="dialogue-box">
+              <p class="dialogue-text">
+                <b>WHO I AM:</b> Hi! I’m Jhon Benedict D. Manlapaz from BSIT 1-15, and I’m 19 years old. I’m the eldest among my siblings. I came from a family that isn’t perfect—we hurt each other sometimes, but the love never disappears. My hobbies include reading webnovels, playing video games, hanging out with the boys, and drawing. Recently, I’ve also taken an interest in archery. I can say that I’m a sentimental person. I’m quite introverted around strangers, even though I’m cheerful when I’m with people I’m close to. Sometimes, I get awkward when expressing my feelings, so I try to be straightforward instead. I’d also describe myself as a weird guy who can make people laugh.
+              </p>
+              <p class="dialogue-text">
+                <b>JOURNEY SO FAR:</b> So far, I see myself committing more mistakes than I care to admit, I find it hard to overcome my laziness—i think I’m burning out, I’m thankful I can still go on though. 
+
+              </p>
+              <p class="dialogue-text">
+                <b>HOW I SEE MYSELF:</b> I see myself doing what needs to be done even though I feel that I am weak to do it, I can also liven up my day even if my circumstance doesn’t allow me to. My weakness is my discipline, I think I quit at something I don’t feel like doing a lot. I aspire to be rich in love, money and health. 
+
+              </p>
+              <p class="dialogue-text">
+                <b>WHY I CHOSE THIS PLATFORM:</b> I chose this digital platform because it allows me to express myself creatively while also improving my IT skills. Since I am a BSIT student, I wanted to use a platform where I could organize my thoughts clearly and present them in a modern and personal way. I also like how digital platforms let me combine creativity and self-expression through design, layout, and content. As someone who enjoys technology and spending time online, this platform reflects both my personality and my interests.
+              </p>  
+            </div>
+            <!--<div class="media-embed" style="margin-top:10px;">
+              <div class="media-placeholder">
+                 <span class="media-placeholder-icon"><img src="JinhsiWorking.gif" alt=""></span>
+                 <span class="media-placeholder-text"><img src="JinhsiShocked.gif" alt=""></span> 
+              </div>
+            </div>-->
+          </div>
+        </div>
+      </div>
+
+      <div class="journal-grid">
+        <!-- Physical Self -->
+        <div class="q-block phys" onclick="addCoin()">
+          <div class="q-block-header">
+            <span class="q-block-icon">💪</span>
+            <span class="q-block-title">1-1 PHYSICAL SELF</span>
+          </div>
+          <div class="q-block-body">
+            <div class="dialogue-box">
+              <p class="dialogue-text">
+                I realized that my physical health affects my mood and motivation a lot. There are times when I neglect sleep because of schoolworks, games, or simply overthinking. Recently, I became interested in archery, and it made me appreciate the importance of focus and physical control. Even though I am not very confident about my appearance sometimes, I am learning to take care of myself more and become healthier little by little.
+              </p>
+            </div>
+            
+          </div>
+        </div>
+
+        <!-- Social Self -->
+        <div class="q-block soc" onclick="addCoin()">
+          <div class="q-block-header">
+            <span class="q-block-icon">🤝</span>
+            <span class="q-block-title">1-2 SOCIAL SELF</span>
+          </div>
+          <div class="q-block-body">
+            <div class="dialogue-box">
+              <p class="dialogue-text">
+                I consider myself introverted when meeting new people, but around my close friends, I become loud and cheerful. My friends help me feel comfortable and accepted, especially during stressful times. As the eldest sibling, I also feel responsible at home even when things are not always perfect. I learned that relationships are not about always agreeing with each other, but about understanding and staying despite misunderstandings.
+              </p>
+            </div>
+            <!--<div class="media-embed">
+              <div class="media-placeholder">
+                <span class="media-placeholder-icon">📷</span>
+                <span class="media-placeholder-text">INSERT IMAGE / GIF HERE</span>
+              </div>
+            </div>-->
+          </div>
+        </div>
+
+        <!-- Spiritual Self -->
+        <div class="q-block spir" onclick="addCoin()">
+          <div class="q-block-header">
+            <span class="q-block-icon">✨</span>
+            <span class="q-block-title">1-3 SPIRITUAL SELF</span>
+          </div>
+          <div class="q-block-body">
+            <div class="dialogue-box">
+              <p class="dialogue-text">
+                My values and beliefs help me continue even during difficult times. Whenever I feel lost, tired, or unmotivated, I try to remind myself that challenges are part of growth. I may not always express my emotions openly, but deep inside, I value love, kindness, loyalty, and genuine connections with people. I believe that having faith in yourself and in your purpose helps you keep moving forward.
+              </p>
+            </div>
+            
+          </div>
+        </div>
+
+        <!-- Digital Self -->
+        <div class="q-block dig" onclick="addCoin()">
+          <div class="q-block-header">
+            <span class="q-block-icon">💻</span>
+            <span class="q-block-title">1-4 DIGITAL SELF</span>
+          </div>
+          <div class="q-block-body">
+            <div class="dialogue-box">
+              <p class="dialogue-text">
+                The internet is a big part of my daily life because I spend time reading webnovels, playing games, and interacting online. Through social media and online platforms, I can express parts of myself that I sometimes struggle to show in person. However, I also learned that the digital self should not completely define who I am. People only see what we choose to show online, so it is important to stay authentic and responsible in digital spaces.
+              </p>
+            </div>
+            <!--<div class="media-embed">
+              <div class="media-placeholder">
+                <span class="media-placeholder-icon">🖼️</span>
+                <span class="media-placeholder-text">SCREENSHOT / EMBED HERE</span>
+              </div>
+            </div>-->
+          </div>
+        </div>
+
+        <!-- Future Self -->
+        <div class="q-block fut" onclick="addCoin()">
+          <div class="q-block-header">
+            <span class="q-block-icon">🚀</span>
+            <span class="q-block-title">1-5 FUTURE SELF</span>
+          </div>
+          <div class="q-block-body">
+            <div class="dialogue-box">
+              <p class="dialogue-text">
+                In the future, I want to become successful not only financially but also emotionally and mentally. I aspire to have a stable career related to technology while continuing to improve myself as a person. I know that one of my biggest weaknesses is discipline, and I still struggle with laziness and burnout. Even so, I want to become someone who finishes what he starts and achieves his goals through perseverance. I want to be rich in love, money, and health, and live a life that I can truly be proud of.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Conclusion -->
+        <div class="q-block" style="background:#FFF3E0;border:4px solid #000;box-shadow:4px 4px 0 #000;" onclick="addCoin()">
+          <div class="q-block-header" style="background:#E65100;">
+            <span class="q-block-icon">🏁</span>
+            <span class="q-block-title">LEVEL COMPLETE — CONCLUSION</span>
+          </div>
+          <div class="q-block-body">
+            <div class="dialogue-box">
+              <p class="dialogue-text">
+                This course helped me understand that “The Self” is more complex than I first thought. I learned that my identity is shaped by my experiences, relationships, beliefs, strengths, and weaknesses. Through this project, I became more aware of the parts of myself that I often ignore, especially my emotions, habits, and personal growth. It also helped me reflect on who I am now and who I want to become in the future. Overall, this activity allowed me to express myself honestly and understand that self-development is a continuous process. 
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── REPEAT TEMPLATE FOR MEMBERS 2-6 ── -->
+    <!-- Member 2 -->
+    <div class="member-section fade-in">
+      <div class="member-header" style="border-left-color:var(--luigi-green);">
+        <img src="cid.jpg" id="photo-m2-hdr" class="photo-img" alt="Member photo">
+        <div class="member-info-block">
+          <div class="member-title" style="color:var(--luigi-green);">WORLD 2 — Sidmanao, Juhn Lie</div>
+          <div class="member-sub">Juhn Lie • BSIT-1-15 • 19</div>
+        </div>
+        <span style="font-family:var(--font-pixel);font-size:10px;color:var(--coin-gold);">W2</span>
+      </div>
+      <!-- Who I Am / My Journey / How I See Myself -->
+      <div style="margin-bottom:20px;" class="q-block" style="max-width:100%;">
+        <div class="q-block" style="background:#e8f5e9;border:4px solid #000;box-shadow:4px 4px 0 #000;padding:0;margin-bottom:16px;">
+          <div class="q-block-header" style="background:var(--mario-red);">
+            <span class="q-block-icon">👤</span>
+            <span class="q-block-title">WHO I AM</span>
+          </div>
+          <div class="q-block-body">
+            <div class="dialogue-box">
+              <p class="dialogue-text">
+                <b>WHO I AM: </b>
+                Hi, my name is Juhn Lie Sidmanao, a 19-year-old student from BSIT-1-15. I am the kind of person who loves trying many things. My hobbies include reading manga, manhwa, and manhua, playing games, watching anime, and listening to music. I listen to artists and bands such as Hale, RADWIMPS, Cueshé, and LANY. I prefer the nighttime because it gives me peace and comfort. I am also both introverted and extroverted, depending on the people I am with.
+              </p>
+              <p class="dialogue-text">
+                <b>MY JOURNEY SO FAR: </b>
+                My path has not been linear. I have faced many challenges, not only in school but also in life. There were times when I asked myself, “Can I really do this? Will I be able to achieve what I want in life? What if I give up?” Every time I doubted myself, those struggles pushed me to keep going and continue fighting. Through those experiences, I learned resilience and perseverance.
+              </p>
+              <p class="dialogue-text">
+                <b>HOW I SEE MYSELF: </b>
+                I see myself as a person who still has a lot to learn, someone who needs guidance from others, a reliable friend, and a student who is continuously learning and growing. One of my strengths is that I am a fast learner and can adapt to different situations easily. However, I struggle with perfectionism, which sometimes leads to burnout. Even though I learn quickly, I also tend to forget things easily due to my short-term memory problems. In the future, I aspire to become a cybersecurity professional who protects information and digital systems.
+              </p>
+              <p class="dialogue-text">
+                <b>WHY I CHOSE THIS PLATFORM: </b>
+                I chose this platform because I already have knowledge in creating websites, which makes it easier for me to understand compared to other platforms. It aligns with my interests in coding and designing, while also helping me improve my creativity and skills in website development.
+              </p>
+            </div>
+            <!--<div class="media-embed" style="margin-top:10px;">
+              <div class="media-placeholder">
+                 <span class="media-placeholder-icon"><img src="JinhsiWorking.gif" alt=""></span>
+                 <span class="media-placeholder-text"><img src="JinhsiShocked.gif" alt=""></span> 
+              </div>
+            </div>-->
+          </div>
+        </div>
+      </div>
+      <div class="journal-grid">
+        <div class="q-block phys" onclick="addCoin()">
+          <div class="q-block-header"><span class="q-block-icon">💪</span><span class="q-block-title">2-1 PHYSICAL SELF</span></div>
+          <div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">I used to view my body as a tool for getting tasks done, often neglecting sleep to finish projects. Lately, I’ve shifted my perception to see my physical health as the hardware that runs my mental software. I’ve started prioritizing posture and eye health, realizing that my self-worth shouldn't be tied to how much I can 'crunch' at the expense of my well-being."</p></div></div>
+        </div>
+        <div class="q-block soc" onclick="addCoin()">
+          <div class="q-block-header"><span class="q-block-icon">🤝</span><span class="q-block-title">2-2 SOCIAL SELF</span></div>
+          <div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">I’ve noticed that I am never just one "me." When I’m with my family, I’m the quiet, dependable child; with my friends, I’m the one cracking jokes to hide my insecurities; in school, I’m the serious student focused on the grind. Sometimes, I feel like a social chameleon, blending into the expectations of whoever is standing in front of me. </p></div><!--<div class="media-embed"><div class="media-placeholder"><span class="media-placeholder-icon">🖼️</span><span class="media-placeholder-text">INSERT IMAGE HERE</span></div></div>--></div>
+        </div>
+        <div class="q-block spir" onclick="addCoin()">
+          <div class="q-block-header"><span class="q-block-icon">✨</span><span class="q-block-title">2-3 SPIRITUAL SELF</span></div>
+          <div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">I'm not a religious person, I'm a Agnostic it's a term for those people who is not sure if they gonna believe to any religion and also not an atheist. For me, spirituality isn’t just about a specific religion. Spiritual Self guides me for every decisions I make.</p></div></div>
+        </div>
+        <div class="q-block dig" onclick="addCoin()">
+          <div class="q-block-header"><span class="q-block-icon">💻</span><span class="q-block-title">2-4 DIGITAL SELF</span></div>
+          <div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">My digital self is much more 'put-together' than my physical self. I able to express my self more on social media that in person. Though I able to express my self more on social media, It also affect how other people see me. I realized that I need to use social media properly, respectful, and responsibly.</p></div></div>
+        </div>
+        <div class="q-block fut" onclick="addCoin()">
+          <div class="q-block-header"><span class="q-block-icon">🚀</span><span class="q-block-title">2-5 FUTURE SELF</span></div>
+          <div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">My future self reflect what I want, The goals and dreams that I want to achieve. I want to see myself as a Cyber Security, able to travel around the world, and also Mentally and Physically Healthy. I realized that I need to work hard to be able to achieve what I want because there's no easy path.</p></div><!--<div class="media-embed"><div class="media-placeholder"><span class="media-placeholder-icon">🎬</span><span class="media-placeholder-text">VIDEO SLOT</span></div><div class="media-controls"><button class="media-btn" onclick="addCoin()">▶ PLAY</button></div></div>--></div>
+        </div>
+        <div class="q-block" style="background:#FFF3E0;border:4px solid #000;box-shadow:4px 4px 0 #000;" onclick="addCoin()">
+          <div class="q-block-header" style="background:#E65100;"><span class="q-block-icon">🏁</span><span class="q-block-title">LEVEL COMPLETE — CONCLUSION</span></div>
+          <div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">In Conclusion, This course help me to know what I didn't know that I needed. It help me realize that "The Self" more that just a word. Before this project, I viewed my identity as a single "me". Now, I understand that there's different selves—physical, social, digital—all constantly evolving. it give me self-awareness to move forward.</p></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Members 3–6 condensed -->
+    <div class="member-section fade-in">
+      <div class="member-header" style="border-left-color:var(--toad-blue);">
+        <img src="lord.jpg" id="photo-m3-hdr" class="photo-img" alt="Member photo">
+        <div class="member-info-block">
+          <div class="member-title" style="color:var(--toad-blue);">WORLD 3 — Macaya, Lord Janiery</div>
+          <div class="member-sub">Lord • BSIT-1-15 • 18</div>
+        </div>
+        <span style="font-family:var(--font-pixel);font-size:10px;color:var(--coin-gold);">W3</span>
+      </div>
+      <!-- Who I Am / My Journey / How I See Myself -->
+      <div style="margin-bottom:20px;" class="q-block" style="max-width:100%;">
+        <div class="q-block" style="background:#e8f5e9;border:4px solid #000;box-shadow:4px 4px 0 #000;padding:0;margin-bottom:16px;">
+          <div class="q-block-header" style="background:var(--mario-red);">
+            <span class="q-block-icon">👤</span>
+            <span class="q-block-title">WHO I AM</span>
+          </div>
+          <div class="q-block-body">
+            <div class="dialogue-box">
+              <p class="dialogue-text">
+                <b>WHO I AM:</b> My name is Lord Janiery T. Macaya, an 18-year-old student from BSIT 1-15. I am someone who enjoys learning new things, spending time online, and hanging out with friends. I would describe myself as quiet at first, but fun and approachable once people get to know me. I like music, games, social media, and doing creative activities. I believe that my experiences and the people around me helped shape who I am today.
+              </p>
+              <p class="dialogue-text">
+                <b>JOURNEY SO FAR:</b> My journey has not always been easy because I have experienced different challenges in school and personal life. 
+                There were times when I doubted myself and struggled with pressure, but those experiences helped me become stronger and more mature. 
+                I also had achievements that made me proud, such as passing difficult subjects, helping my family, and improving myself little by little. 
+                These experiences taught me important lessons about patience, hard work, and perseverance.
+              </p>
+              <p class="dialogue-text">
+                <b>HOW I SEE MYSELF:</b> I see myself as someone who is still growing and learning. 
+                One of my strengths is that I can adapt to different situations and continue trying even when things get difficult. 
+                I am also supportive to the people I care about. 
+                However, I know that I still have weaknesses such as overthinking and sometimes lacking confidence. 
+                Despite that, I want to improve myself, become more responsible, and achieve my goals in life and career.
+              </p>
+              <p class="dialogue-text">
+                <b>WHY I CHOSE THIS PLATFORM:</b> I chose this digital platform because it is easy to use, accessible, and allows creativity in presenting ideas and reflections.
+                It also matches my interest in technology and digital media. 
+                Through this platform, I can organize my thoughts better and express myself more creatively. 
+                I believe it reflects my personality as someone who enjoys both creativity and technology.
+            </div>
+            <!--<div class="media-embed" style="margin-top:10px;">
+              <div class="media-placeholder">
+                 <span class="media-placeholder-icon"><img src="JinhsiWorking.gif" alt=""></span>
+                 <span class="media-placeholder-text"><img src="JinhsiShocked.gif" alt=""></span> 
+              </div>
+            </div>-->
+          </div>
+        </div>
+      </div>
+      <div class="journal-grid">
+        <div class="q-block phys" onclick="addCoin()"><div class="q-block-header">
+          <span class="q-block-icon">💪</span>
+          <span class="q-block-title">3-1 PHYSICAL SELF</span>
+        </div>
+        <div class="q-block-body">
+          <div class="dialogue-box">
+            <p class="dialogue-text">I learned that my physical self affects the way I see and treat myself. Taking care of my health, appearance, and body is important because it can influence my confidence and self-esteem. I realized that being healthy is not just about looks but also about feeling good physically and mentally.
+</p></div></div></div>
+        <div class="q-block soc" onclick="addCoin()"><div class="q-block-header"><span class="q-block-icon">🤝</span><span class="q-block-title">3-2 SOCIAL SELF</span></div><div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">My social self is shaped by the people around me such as my family, friends, classmates, and community. Through my relationships and interactions, I learned how communication, respect, and understanding help build stronger connections with others. Social experiences also helped me understand my role in society.</p></div></div></div>
+        <div class="q-block spir" onclick="addCoin()"><div class="q-block-header"><span class="q-block-icon">✨</span><span class="q-block-title">3-3 SPIRITUAL SELF</span></div><div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">My spiritual self reflects my beliefs, values, and principles in life. It guides my decisions and helps me stay positive during challenges. I realized that having faith, hope, and purpose gives meaning to my life and helps me become a better person.</p></div></div></div>
+        <div class="q-block dig" onclick="addCoin()"><div class="q-block-header"><span class="q-block-icon">💻</span><span class="q-block-title">3-4 DIGITAL SELF</span></div><div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">My digital self represents how I present myself online through social media and other platforms. I learned that what I post and share can affect how people see me. Because of this, it is important to use social media responsibly and maintain a positive online identity.</p></div></div></div>
+        <div class="q-block fut" onclick="addCoin()"><div class="q-block-header"><span class="q-block-icon">🚀</span><span class="q-block-title">3-5 FUTURE SELF</span></div><div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">My future self represents my dreams, goals, and aspirations in life. I want to finish my studies, achieve a stable career, and become successful someday. This course helped me realize that the choices and actions I make today can greatly affect my future.</p></div></div></div>
+        <div class="q-block" style="background:#FFF3E0;border:4px solid #000;box-shadow:4px 4px 0 #000;" onclick="addCoin()"><div class="q-block-header" style="background:#E65100;"><span class="q-block-icon">🏁</span><span class="q-block-title">LEVEL COMPLETE: CONCLUSION</span></div><div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">This course helped me understand that “The Self” is more than just personality or appearance. It includes physical, social, spiritual, digital, and future aspects that all shape who I am. Through this project, I became more aware of my strengths, weaknesses, and goals, helping me understand myself better as a person.</p></div></div></div>
+      </div>
+    </div>
+
+    <div class="member-section fade-in">
+      <div class="member-header" style="border-left-color:#7B1FA2;">
+        <img src="gab2.jpg" id="photo-m4-hdr" class="photo-img" alt="Member photo">
+        <div class="member-info-block">
+          <div class="member-title" style="color:#CE93D8;">WORLD 4 — Mintac, Gabriel</div>
+          <div class="member-sub">Gabriel • BSIT-1-15 • 20</div>
+        </div>
+        <span style="font-family:var(--font-pixel);font-size:10px;color:var(--coin-gold);">W4</span>
+      </div>
+      <!-- Who I Am / My Journey / How I See Myself -->
+      <div style="margin-bottom:20px;" class="q-block" style="max-width:100%;">
+        <div class="q-block" style="background:#e8f5e9;border:4px solid #000;box-shadow:4px 4px 0 #000;padding:0;margin-bottom:16px;">
+          <div class="q-block-header" style="background:var(--mario-red);">
+            <span class="q-block-icon">👤</span>
+            <span class="q-block-title">WHO I AM</span>
+          </div>
+          <div class="q-block-body">
+            <div class="dialogue-box">
+              <p class="dialogue-text">
+                <b>WHO I AM:</b> I am Gabriel A. Mintac, a 20-year-old student from BSIT 1-15. 
+                I love playing games all the time, vibe coding, listening to music by Laufey, and working out. 
+                I’m an introverted person, but when we become close friends, we do crazy things together. 
+                One thing about me is that I get tired easily, and when I’m tired, I tend to isolate myself. 
+                That’s also why I’m single right now  
+              </p>
+              <p class="dialogue-text">
+                <b>JOURNEY SO FAR:</b> My journey has not been easy, but I enjoy it. 
+                I have experienced the reality of this world — that when you have nothing, people may treat you like you are worthless. 
+                But instead of letting that destroy me, it motivates me to push myself harder, achieve my goals, and improve my life. 
+                Throughout my journey in school, I have made many friends and created fun memories with them. 
+                I will always cherish those moments because happiness is one of the most precious things in this world.
+              </p>
+              <p class="dialogue-text">
+                <b>How I See Myself:</b> I see myself as a lazy but hardworking person. I always do everything I can to achieve my long-term goals. My strength is that I trust myself and always believe that I can do anything once I understand it. My weakness is that I can easily get distracted and influenced by others. My aspiration is to become a successful IT professional with a strong physique and to make my parents proud of me.
+              </p>
+              <p class="dialogue-text">
+                <b>Why I Chose This Platform:</b> I chose this digital platform because it is user-friendly, easy to access, and gives me the freedom to present my ideas and reflections creatively. It also aligns with my interest in technology and digital media. Using this platform helps me organize my thoughts clearly and express myself in a more creative way. I believe it represents my personality as a person who is passionate about both creativity and technology.
+            </div>
+            <!--<div class="media-embed" style="margin-top:10px;">
+              <div class="media-placeholder">
+                 <span class="media-placeholder-icon"><img src="JinhsiWorking.gif" alt=""></span>
+                 <span class="media-placeholder-text"><img src="JinhsiShocked.gif" alt=""></span> 
+              </div>
+            </div>-->
+          </div>
+        </div>
+      </div>
+      <div class="journal-grid">
+        <div class="q-block phys" onclick="addCoin()"><div class="q-block-header">
+          <span class="q-block-icon">💪</span>
+          <span class="q-block-title">4-1 PHYSICAL SELF</span>
+        </div>
+        <div class="q-block-body">
+          <div class="dialogue-box">
+            <p class="dialogue-text">I realized that my physical self is important because it affects my daily life, confidence, and energy. Taking care of my health through proper rest, exercise, and healthy habits helps me feel better physically and mentally. I also learned that being physically healthy is not only about appearance but also about maintaining a strong and active lifestyle.
+</p></div></div></div>
+        <div class="q-block soc" onclick="addCoin()"><div class="q-block-header"><span class="q-block-icon">🤝</span><span class="q-block-title">4-2 SOCIAL SELF</span></div><div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">My social self developed through the people I interact with every day, especially my family, friends, and classmates. I learned that having good communication and respect for others helps build meaningful relationships. Through different experiences, I became more aware of how important support, trust, and understanding are in connecting with people.</p></div></div></div>
+        <div class="q-block spir" onclick="addCoin()"><div class="q-block-header"><span class="q-block-icon">✨</span><span class="q-block-title">4-3 SPIRITUAL SELF</span></div><div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">My spiritual self helps guide me in making decisions and facing challenges in life. My beliefs, values, and mindset give me strength and motivation whenever I feel lost or stressed. I learned that having faith and a positive perspective can help me grow as a person and stay focused on what truly matters.</p></div></div></div>
+        <div class="q-block dig" onclick="addCoin()"><div class="q-block-header"><span class="q-block-icon">💻</span><span class="q-block-title">4-4 DIGITAL SELF</span></div><div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">My digital self represents how I express myself online through social media and other digital platforms. I realized that everything I post, share, or say online can affect my image and reputation. Because of this, I learned the importance of being responsible, respectful, and careful when using technology and social media.</p></div></div></div>
+        <div class="q-block fut" onclick="addCoin()"><div class="q-block-header"><span class="q-block-icon">🚀</span><span class="q-block-title">4-5 FUTURE SELF</span></div><div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">My future self reflects the goals and dreams I want to achieve someday. I want to finish my studies, become successful in the IT field, and improve my life and my family’s future. This lesson made me realize that success does not happen overnight, and the effort and decisions I make today will help shape the person I want to become in the future.</p></div></div></div>
+        <div class="q-block" style="background:#FFF3E0;border:4px solid #000;box-shadow:4px 4px 0 #000;" onclick="addCoin()"><div class="q-block-header" style="background:#E65100;"><span class="q-block-icon">🏁</span><span class="q-block-title">LEVEL COMPLETE: CONCLUSION</span></div><div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">In conclusion, understanding the different aspects of myself helped me become more aware of who I am as a person. My physical, social, spiritual, digital, and future self all play an important role in shaping my personality, decisions, and goals in life. Through these realizations, I learned the importance of self-improvement, responsibility, and staying focused on my dreams. This experience also inspired me to become a better version of myself and continue working hard for my future success. </p></div></div></div>
+      </div>
+    </div>
+
+    <div class="member-section fade-in">
+      <div class="member-header" style="border-left-color:#00838F;">
+        <img src="raevin.jpg" id="photo-m5-hdr" class="photo-img" alt="Member photo">
+        <div class="member-info-block">
+          <div class="member-title" style="color:#80CBC4;">WORLD 5 — Constantino, Raevin</div>
+          <div class="member-sub">Raevin • BSIT-1-15 • 19</div>
+        </div>
+        <span style="font-family:var(--font-pixel);font-size:10px;color:var(--coin-gold);">W5</span>
+      </div>
+      <!-- Who I Am / My Journey / How I See Myself -->
+      <div style="margin-bottom:20px;" class="q-block" style="max-width:100%;">
+        <div class="q-block" style="background:#e8f5e9;border:4px solid #000;box-shadow:4px 4px 0 #000;padding:0;margin-bottom:16px;">
+          <div class="q-block-header" style="background:var(--mario-red);">
+            <span class="q-block-icon">👤</span>
+            <span class="q-block-title">WHO I AM</span>
+          </div>
+          <div class="q-block-body">
+            <div class="dialogue-box">
+              <p class="dialogue-text">
+                <b>WHO I AM:</b>  My name is Raevin D. Constantino from BSIT 1-15, and I am 19 years old. I am a person who enjoys many things in life, especially playing games like Roblox. I also enjoy spending time with my dog, reading manga, and watching anime. Sometimes, I like going out alone and walking at night because it gives me peace and time to think. <br>I also enjoy joking around and teasing my friends because that is one way I show how comfortable and close I am with them. Even though I like making fun of them sometimes, I consider myself a kind person who loves making friends. I am an extrovert, and I can easily get along with other people as long as they are good to me. <br> My interests include games, sports, and self-improvement. I really love trying different kinds of games because I believe I can easily adapt and learn quickly. Recently, I also started going to the gym because I want to improve myself physically and mentally. I want to become more disciplined and earn respect for myself. One unique trait that defines me is my confidence and humor, and of course, my “kapogian.”
+
+              </p>
+              <p class="dialogue-text">
+                <b>JOURNEY SO FAR:</b>My journey in life has not been easy. I admit that I can be a very lazy person sometimes, but there are also moments when I become hardworking, especially when I know something is important. I believe that I am smart, but there are times when I lose motivation and inspiration. Sometimes, I ask myself what the purpose is of doing my best if I feel tired or unmotivated.<br>Even though life has been challenging, I have already experienced many achievements and memorable moments. When I was younger, I won a dance competition during an event. I also achieved many accomplishments in games because gaming is something I truly enjoy and work hard on. Some of my achievements were also related to academics, although I cannot remember all of them now. <br>As time goes by, life becomes more difficult, but I can feel myself becoming more mature. I continue to improve myself every day. I really love games and sports, but now that I am already in college, I understand that I need to become more responsible. My studies are important because my future depends on them. That is why I am trying my best to balance enjoyment and responsibility in life.
+              </p>
+              <p class="dialogue-text">
+                <b>HOW I SEE MYSELF:</b> I see myself as a strong person who does not easily give up no matter how difficult life becomes. One of my greatest strengths is my ability to stay strong and keep fighting even when I face problems and challenges. I always remind myself that I can overcome hardships because I have dreams that I want to achieve in the future. <br>Another strength that I have is my ability to adapt quickly. Whether in games, sports, or real-life situations, I can learn and adjust easily. I am also friendly and approachable, which helps me connect with many people. I enjoy making others laugh and bringing positive energy to my friends and the people around me. <br>However, I also have weaknesses. One of my biggest weaknesses is laziness and lack of motivation at times. There are moments when I know I can do better, but I struggle to push myself because I lose inspiration. I also tend to procrastinate sometimes, especially when I feel pressured or tired. Another weakness is overthinking about my future and doubting myself occasionally. <br>Despite my weaknesses, I still have many aspirations in life. I want to finish my studies successfully and become successful in the IT field someday. I also want to improve myself physically and mentally through discipline, exercise, and personal growth. I dream of having a stable life, achieving my goals, buying the games and things that I want, and making my family proud. Most importantly, I want to become the best version of myself while staying true to who I am.
+              </p>
+              <p class="dialogue-text">
+                <b>WHY I CHOSE THIS PLATFORM:</b> I chose this digital platform for my project because it allows me to express myself creatively and comfortably. As a BSIT student, I want to use a platform that shows both my personality and my interest in technology. This platform helps me organize my ideas clearly while also giving me the freedom to design and present my work in a creative way. <br> It also reflects my skills and interests in technology, gaming, and digital creativity. Since I enjoy exploring games, online platforms, and modern technology, I believe this platform represents who I am as a student and as a person. It is simple, flexible, and easy to use, which matches my style and personality.
+              </p>  
+            </div>
+            <!--<div class="media-embed" style="margin-top:10px;">
+              <div class="media-placeholder">
+                 <span class="media-placeholder-icon"><img src="JinhsiWorking.gif" alt=""></span>
+                 <span class="media-placeholder-text"><img src="JinhsiShocked.gif" alt=""></span> 
+              </div>
+            </div>-->
+          </div>
+        </div>
+      </div>
+      <div class="journal-grid">
+        <div class="q-block phys" onclick="addCoin()"><div class="q-block-header"><span class="q-block-icon">💪</span><span class="q-block-title">5-1 PHYSICAL SELF</span></div><div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">I see my physical self as someone who is slowly improving and becoming more disciplined. Recently, I started going to the gym because I want to become healthier, stronger, and more confident in myself. I know that taking care of my body is important, especially now that I am growing older and becoming more responsible. Even though I sometimes feel lazy, I still try my best to improve myself physically and maintain a healthier lifestyle.</p></div></div></div>
+        <div class="q-block soc" onclick="addCoin()"><div class="q-block-header"><span class="q-block-icon">🤝</span><span class="q-block-title">5-2 SOCIAL SELF</span></div><div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">I consider myself an extrovert because I enjoy being around other people and making friends. I like joking around and teasing my friends because that is part of my personality and how I bond with them. I am friendly and approachable as long as people are good to me. I enjoy spending time with others, whether through gaming, sports, or simple conversations. I value friendship because I believe having supportive people around makes life more enjoyable.</p></div></div></div>
+        <div class="q-block spir" onclick="addCoin()"><div class="q-block-header"><span class="q-block-icon">✨</span><span class="q-block-title">5-3 SPIRITUAL SELF</span></div><div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">
+My spiritual self helps me stay strong during difficult times in life. Even when I face problems and challenges, I continue believing that everything happens for a reason and that better days will come. I try to stay positive and hopeful about my future. I also believe in respecting myself and other people because being a good person is important to me. My faith and mindset help me continue fighting for my dreams and goals.</p></div></div></div>
+        <div class="q-block dig" onclick="addCoin()"><div class="q-block-header"><span class="q-block-icon">💻</span><span class="q-block-title">5-4 DIGITAL SELF</span></div><div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">My digital self reflects my interests, personality, and skills in technology. I spend a lot of time playing games like Roblox, reading manga, and watching anime online. As a BSIT student, technology is also an important part of my life. I enjoy exploring games and digital platforms because they allow me to express myself and improve my skills. Through online platforms, I can connect with friends, learn new things, and enjoy my hobbies.</p></div></div></div>
+        <div class="q-block fut" onclick="addCoin()"><div class="q-block-header"><span class="q-block-icon">🚀</span><span class="q-block-title">5-5 FUTURE SELF</span></div><div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">In the future, I see myself becoming a successful and responsible person. I want to finish my studies and achieve a stable career in the IT industry. I also want to continue improving myself physically and mentally while achieving my personal goals and dreams. Someday, I hope to provide a better life for myself and my family. I know the journey will not be easy, but I will continue working hard and believing in myself because I want to become the best version of who I am.</p></div></div></div>
+        <div class="q-block" style="background:#FFF3E0;border:4px solid #000;box-shadow:4px 4px 0 #000;" onclick="addCoin()"><div class="q-block-header" style="background:#E65100;"><span class="q-block-icon">🏁</span><span class="q-block-title">LEVEL COMPLETE: CONCLUSION</span></div><div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">In conclusion, this project helped me understand myself more deeply and reflect on my experiences, personality, strengths, weaknesses, and dreams in life. I realized that even though I face many challenges, struggles, and moments of doubt, I still continue to fight and improve myself every day. <br>Through this self-reflection, I learned that I am not perfect, but I am someone who is willing to grow, learn, and become better. My hobbies, interests, friendships, and experiences all helped shape who I am today. From gaming and sports to personal growth and responsibility, every part of my life contributes to my identity. <br>As I continue my journey as a college student and as a person, I will keep working hard to achieve my goals and dreams. I want to become successful, make my family proud, and become the best version of myself. No matter how difficult life gets, I will continue believing in myself and never give up on the future I want to achieve. </p></div></div></div>
+      </div>
+    </div>
+
+    <div class="member-section fade-in">
+      <div class="member-header" style="border-left-color:var(--coin-gold);">
+        <img src="lengcon2.jpg" id="photo-m6-hdr" class="photo-img" alt="Member photo">
+        <div class="member-info-block">
+          <div class="member-title" style="color:var(--coin-gold);">WORLD 6 — Ojano, Lincoln Xavier</div>
+          <div class="member-sub">Lincoln • BSIT-1-15 • 18</div>
+        </div>
+        <span style="font-family:var(--font-pixel);font-size:10px;color:var(--coin-gold);">W6</span>
+      </div>
+      <!-- Who I Am / My Journey / How I See Myself -->
+      <div style="margin-bottom:20px;" class="q-block" style="max-width:100%;">
+        <div class="q-block" style="background:#e8f5e9;border:4px solid #000;box-shadow:4px 4px 0 #000;padding:0;margin-bottom:16px;">
+          <div class="q-block-header" style="background:var(--mario-red);">
+            <span class="q-block-icon">👤</span>
+            <span class="q-block-title">WHO I AM</span>
+          </div>
+          <div class="q-block-body">
+            <div class="dialogue-box">
+              <p class="dialogue-text">
+                <b>WHO I AM:</b> I am Lincoln Xavier S. Ojano from BSIT 1-15. I am 18 years old and have a ton of hobbies which mostly consist of gaming, dancing, and sports. My favorite movie/literature genre is self-sacrifice, mainly because I really like the concept of using your own life as a beacon of hope to other people. I believe that hope and kindness will be our guide to a better and welcoming future.
+              </p>
+              <p class="dialogue-text">
+                <b>JOURNEY SO FAR:</b> I grew up in a lower-middle class family. We get by every now and then but when unfortunate events happen, we struggle to keep up. This made me grow into a kid that desires a lot but tends to ignore that, because I tend to think that I can’t afford it. I have a lot of missed opportunities in life, not because I didn’t want to do it, but because I could not afford it. However, I realized now that even if I regret all those opportunities I missed, it’s not the end of the world. I became more stoic and tried to work around my misfortunes instead of being sad or mad about it. I became more and more adaptive to situations that are uncomfortable and that made me stronger everyday. But that doesn’t mean I would limit myself. I will always give my best when it matters, especially in my future career where I need to adapt to every problem that is thrown at me.
+
+
+              </p>
+              <p class="dialogue-text">
+                <b>HOW I SEE MYSELF:</b> I am currently just an aspiring IT student that wants to be a senior/chief/executive or whatever has the highest position in an IT industry. I already learned the basics of programming, I am also proficient in understanding the proper usage of artificial intelligence to give outputs that are accurate and efficient. However, I am still considered a beginner. There are more lessons that I still need to take and comprehend in order to achieve my goals. I know one day I’ll make it, because I have my family and loved ones that support me unconditionally with my dreams. 
+              </p>
+              <p class="dialogue-text">
+                <b>WHY I CHOSE THIS PLATFORM:</b> We chose coding as our platform since as programmers, that’s what we do; we code and create programs that give us what we need. It’s also more easy since that’s where we are comfortable with, and it gives us more time to be creative because we get to experiment with our knowledge in programming.
+              </p>  
+            </div>
+
+            <!--<div class="media-embed" style="margin-top:10px;">
+              <div class="media-placeholder">
+                 <span class="media-placeholder-icon"><img src="JinhsiWorking.gif" alt=""></span>
+                 <span class="media-placeholder-text"><img src="JinhsiShocked.gif" alt=""></span> 
+              </div>
+            </div>-->
+          </div>
+        </div>
+      </div>
+      <div class="journal-grid">
+        <div class="q-block phys" onclick="addCoin()"><div class="q-block-header"><span class="q-block-icon">💪</span><span class="q-block-title">6-1 PHYSICAL SELF</span></div><div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">I am currently in my early-adult stage where I already finished growing vertically, but not horizontally depending on what I eat. All that’s really still undergoing construction is my brain, I believe it will finish when I’m already 21; I’m currently 18. I don’t have any known crisis where I questioned my sexuality, I always thought I’m in the right body and I will cherish it by giving it the proper exercise and nutrition that it needs so that I could live a long time with the people I love. </p></div></div></div>
+        <div class="q-block soc" onclick="addCoin()"><div class="q-block-header"><span class="q-block-icon">🤝</span><span class="q-block-title">6-2 SOCIAL SELF</span></div><div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">I keep a slightly closed connection with my friends and family. I tend to be kind initially but I don’t always think or want them to be in a close relationship unlike others. I know my boundaries, I keep myself outside of other people’s personal problems unless it concerns me or someone really close to me. I have this sense of giving to those that are really close to me since I tend to prioritize them; sometimes I even put myself second and put them first. All I want for them really is trust and loyalty as someone that matters to me, I want to matter to them also.</p></div></div></div>
+        <div class="q-block spir" onclick="addCoin()"><div class="q-block-header"><span class="q-block-icon">✨</span><span class="q-block-title">6-3 SPIRITUAL SELF</span></div><div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">I consider myself a little bit distant to the Almighty, mainly because I believe I still don't have a firmly established connection with Him. However, I am trying to be more active when it comes to worshiping Him and letting Him guide me in unknown paths that I am about to take. I admit I have some doubts, but regardless, I still believe that there will be salvation when all hell is let loose.</p></div></div></div>
+        <div class="q-block dig" onclick="addCoin()"><div class="q-block-header"><span class="q-block-icon">💻</span><span class="q-block-title">6-4 DIGITAL SELF</span></div><div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">Using the internet made me realize how much power a person with influence can hold. You can create world changing trends that could rival calamities when it comes to its reach of people. This led me to avoid participating too much in social media conversations. I know how much risk popularity gives. Even when you become popular in a good way, there will be negative effects in your life that could make you regret being popular. But whenever there is time to spread positivity on the internet, I take it. I believe that even by just seeing something positive, it could turn someone’s life towards the good side.</p></div></div></div>
+        <div class="q-block fut" onclick="addCoin()"><div class="q-block-header"><span class="q-block-icon">🚀</span><span class="q-block-title">6-5 FUTURE SELF</span></div><div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">My dream is to be rich. Not just financially, but in life. I want to build a family where they would not experience regrets because of financial setbacks; a career that supports not just our needs but even our wants. I believe I’ll persevere any challenges I face with support coming from my family and my loved ones, especially my girlfriend. I wish to marry her when I believe I have achieved stability that I could share with her for eternity. I will become the man that people could look up to as someone that is kind, and selfless.</p></div></div></div>
+        <div class="q-block" style="background:#FFF3E0;border:4px solid #000;box-shadow:4px 4px 0 #000;" onclick="addCoin()"><div class="q-block-header" style="background:#E65100;"><span class="q-block-icon">🏁</span><span class="q-block-title">LEVEL COMPLETE: CONCLUSION</span></div><div class="q-block-body"><div class="dialogue-box"><p class="dialogue-text">Looking back at all these parts of myself, I realize how much I have grown. My life wasn’t always easy because we didn't have much money, but that taught me how to be strong and keep going. Now, as an IT student, I am working hard to reach my goals. I want to be a leader in my career so I can give my family and my girlfriend a good life. I believe that with hard work and kindness, I can build a future where we don’t have to worry anymore. </p></div></div></div>
+      </div>
+    </div>
+
+    <!-- ── MEMBER 7 ── -->
+    <div class="member-section fade-in">
+      <div class="member-header" style="border-left-color:#FF7043;">
+        <img src="sunjiwo.jpeg" id="photo-m7-hdr" class="photo-img" alt="Member photo">
+        <div class="member-info-block">
+          <div class="member-title" style="color:#FF8A65;">WORLD 7 — Ramirez, John Ralph</div>
+          <div class="member-sub">John Ralph  • BSIT-1-15 • 18</div>
+        </div>
+        <span style="font-family:var(--font-pixel);font-size:10px;color:var(--coin-gold);">W7</span>
+      </div>
+
+      <div style="margin-bottom:20px;">
+        <div class="q-block" style="background:#FBE9E7;border:4px solid #000;box-shadow:4px 4px 0 #000;padding:0;margin-bottom:16px;">
+          <div class="q-block-header" style="background:#BF360C;">
+            <span class="q-block-icon">👤</span>
+            <span class="q-block-title">WHO I AM</span>
+          </div>
+          <div class="q-block-body">
+            <div class="dialogue-box">
+              <p class="dialogue-text">
+                <b>WHO I AM:</b> 
+                <br> Name: John Ralph C. Ramirez <br>Age: 18 <br>Section: BSIT 1-15 <br> I am a person who finds his rhythm in the quiet hours. As a night owl, I often stay up late, enjoying the peace that comes with the dark. I am someone who values a lowkey life; I don't believe in showing off my skills or knowledge to belittle others. Instead, I prefer to be a "sponge," absorbing everything around me, accepting corrections without ego, and constantly looking for that small advantage to unlock my full potential. I am an introvert by default, but once I am around people who truly appreciate me, my extroverted side comes out.
+              </p>
+              <p class="dialogue-text">
+                <b>JOURNEY SO FAR:</b> My journey into the world of IT started from zero. Unlike many of my peers, I didn't grow up with a strong technology background or high-end gadgets. This made the start of my college life at PLV a massive challenge. I had to learn the basics while others were already moving ahead. <br> I've learned that I am a person of mood and responsibility. While I struggle with self-motivation when I'm feeling down, I am fiercely accountable in group tasks. If a responsibility is mine, I will see it through because I refuse to be the reason for a team's failure. My life so far is a testament to catching up and staying steady.
+
+              </p>
+              <p class="dialogue-text">
+                <b>HOW I SEE MYSELF:</b> I see myself as a "simple man" on a mission. Strengths: My ability to absorb knowledge quickly and my lack of ego when it comes to being corrected. I am adaptable and always looking for a new solution or idea. <br> Weaknesses: I am not a person of "art." I struggle with visual creativity or drawing. I also battle with timing my efforts to avoid burnout. Aspirations: My ultimate goal is to improve my societal status and move my life overseas. I want to achieve the financial security that comes with being a high-level IT professional in a modern country.
+              </p>
+              <p class="dialogue-text">
+                <b>WHY I CHOSE THIS PLATFORM:</b> We chose to custom-code this digital platform because we wanted to turn our project into a practice session for our IT skills. Even though coding it is hard, I believe that if we cannot overcome these technical hardships, we aren't worthy of the title "IT Student." I chose this difficult path because I don't like staying in my comfort zone. Exploring the "difficult choice" is what makes a person stronger and more prepared for the industry.
+
+              </p>  
+            </div>
+            <!--<div class="media-embed" style="margin-top:10px;">
+              <div class="media-placeholder">
+                <span class="media-placeholder-icon">🖼️</span>
+                <span class="media-placeholder-text">INSERT PHOTO / IMAGE HERE</span>
+              </div>
+            </div>-->
+          </div>
+        </div>
+      </div>
+
+      <div class="journal-grid">
+        <div class="q-block phys" onclick="addCoin()">
+          <div class="q-block-header"><span class="q-block-icon">💪</span><span class="q-block-title">7-1 PHYSICAL SELF</span></div>
+          <div class="q-block-body">
+            <div class="dialogue-box"><p class="dialogue-text">My physical energy is tied to my habits as a night owl. Staying up late and taking time for myself in the quiet hours actually motivates me to start my day. It gives me the mental space I need to prepare my body and mind for the tasks ahead.</p></div>
+            
+          </div>
+        </div>
+        <div class="q-block soc" onclick="addCoin()">
+          <div class="q-block-header"><span class="q-block-icon">🤝</span><span class="q-block-title">7-2 SOCIAL SELF</span></div>
+          <div class="q-block-body">
+            <div class="dialogue-box"><p class="dialogue-text">I am protective of my social circle. I am careful about showing my vulnerable side because I know some people might take advantage of it. I only show my true, energetic self to those who have earned my trust and show genuine appreciation for who I am.</p></div>
+            <!--<div class="media-embed"><div class="media-placeholder"><span class="media-placeholder-icon">📷</span><span class="media-placeholder-text">INSERT IMAGE / GIF HERE</span></div></div>-->
+          </div>
+        </div>
+        <div class="q-block spir" onclick="addCoin()">
+          <div class="q-block-header"><span class="q-block-icon">✨</span><span class="q-block-title">7-3 SPIRITUAL SELF</span></div>
+          <div class="q-block-body">
+            <div class="dialogue-box"><p class="dialogue-text">My spirituality is a balance of self-improvement and self-preservation. I often feel I am "not yet worthy" because I know there is so much room to grow, but I consciously pace myself. I believe that avoiding early burnout is the key to eventually catching up to and surpassing my goals.
+</p></div>
+            
+          </div>
+        </div>
+        <div class="q-block dig" onclick="addCoin()">
+          <div class="q-block-header"><span class="q-block-icon">💻</span><span class="q-block-title">7-4 DIGITAL SELF</span></div>
+          <div class="q-block-body">
+            <div class="dialogue-box"><p class="dialogue-text">In the digital world, I am a seeker of knowledge. Whether it's Mobile Legends, Magic Chess, or Roblox, I am always looking for new strategies and solutions. I enjoy the "sponge" aspect of the internet, using digital resources to gain an advantage and understand new concepts before I implement them.</p></div>
+            <!--<div class="media-embed"><div class="media-placeholder"><span class="media-placeholder-icon">🖼️</span><span class="media-placeholder-text">SCREENSHOT / EMBED HERE</span></div></div>-->
+          </div>
+        </div>
+        <div class="q-block fut" onclick="addCoin()">
+          <div class="q-block-header"><span class="q-block-icon">🚀</span><span class="q-block-title">7-5 FUTURE SELF</span></div>
+          <div class="q-block-body">
+            <div class="dialogue-box"><p class="dialogue-text">I see myself working in the United States or another highly modernized country. My future self is a professional who has traded the struggles of the past for financial stability and security. I am working toward a life where my IT skills provide a high standard of living for myself and my family.</p></div>
+          </div>
+        </div>
+        <div class="q-block" style="background:#FFF3E0;border:4px solid #000;box-shadow:4px 4px 0 #000;" onclick="addCoin()">
+          <div class="q-block-header" style="background:#E65100;"><span class="q-block-icon">🏁</span><span class="q-block-title">LEVEL COMPLETE — CONCLUSION</span></div>
+          <div class="q-block-body">
+            <div class="dialogue-box"><p class="dialogue-text">This project has been a challenge, but it has reinforced my belief that I am a work in progress. I may have started with no tech background, but my mindset as a "sponge" and my willingness to choose the difficult path will ensure my success. I am John Ralph C. Ramirez, lowkey, accountable, and ready to secure my future. </p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     CASTLE / COLLABORATIVE REFLECTION
+═══════════════════════════════════════ -->
+<section id="castle">
+  <div class="castle-sky">
+    <!-- Lava bubbles -->
+    <div class="lava-bubble" style="width:12px;height:12px;left:15%;bottom:0;animation-duration:3s;animation-delay:0s;"></div>
+    <div class="lava-bubble" style="width:8px;height:8px;left:35%;bottom:0;animation-duration:2.5s;animation-delay:0.8s;"></div>
+    <div class="lava-bubble" style="width:16px;height:16px;left:55%;bottom:0;animation-duration:4s;animation-delay:1.2s;"></div>
+    <div class="lava-bubble" style="width:10px;height:10px;left:75%;bottom:0;animation-duration:3.5s;animation-delay:0.4s;"></div>
+    <div class="lava-bubble" style="width:6px;height:6px;left:90%;bottom:0;animation-duration:2s;animation-delay:1.8s;"></div>
+  </div>
+
+  <div class="castle-inner">
+    <div class="section-header" style="position:relative;z-index:2;">
+      <div class="section-title">── THE CASTLE ──</div>
+      <div class="section-sub" style="color:#FFAB91;">Collaborative Reflection • Final Stage</div>
+    </div>
+
+    <!-- Flagpole -->
+    <div class="flagpole-area fade-in">
+      <div class="flagpole">
+        <div class="flagpole-pole">
+          <div class="flagpole-ball"></div>
+          <div class="flagpole-flag">
+            <span class="flag-text">DONE!</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main reflection card -->
+    <div class="castle-card fade-in" style="margin-top:20px;">
+      <span class="castle-prompt">── THE BIG QUESTION ──</span>
+      <p class="castle-reflection" style="margin-bottom:20px;color:var(--coin-gold);font-size:24px;">
+        "How did seeing your teammates' reflections change your perspective on your own identity?"
+      </p>
+      <p class="castle-reflection">
+        Reading these reflections together was a transformative experience that peeled back the surface-level interactions we usually have, revealing the intricate humanity beneath. It helped us realize that identity is not a fixed, simple state; rather, it is a dynamic tapestry woven from our family, relationships, environmental influences, and even the digital realities we navigate every day. While we each possess unique personalities and backgrounds, this process made it clear that we are all fighting different battles and carrying experiences that aren't always visible. <br> <br>A profound shift occurred when we realized that, despite our differences, we share a core of common vulnerabilities. Reading about each other’s struggles—whether it was the pressure of high standards, physical exhaustion, digital burnout, or the search for spiritual meaning—helped us see that we are not alone. We often viewed our individual emotional struggles, awkwardness, or inability to maintain perfect discipline as personal weaknesses; seeing each other express these same fears normalized these feelings, transforming our understanding of what it means to be human. We now recognize that these challenges are not just individual hurdles, but shared aspects of our collective development. <br> <br>This collaborative activity taught us that true connection thrives on vulnerability. By sharing our stories, we moved beyond just completing tasks to building genuine trust. We learned that every person’s opinions and ideals are deeply rooted in their life experiences, which necessitates a greater level of respect and empathy for one another. Understanding that we are all navigating our own unique balancing acts has made us more compassionate; it is clear that acknowledging our collective vulnerability is what truly strengthens us as a team and as individuals. <br> <br>Ultimately, this experience has reshaped our vision for our future selves. We now understand that development is not merely about grades, achievements, or knowing all the answers; it is about having the bravery to change and the resilience to adapt. Success involves balancing our human needs while staying present and supportive for one another. By appreciating our individual journeys and recognizing how deeply connected our growth is, we feel more motivated to continue evolving—not just as teammates, but as more empathetic, purposeful, and grounded people.
+      </p>
+    </div>
+
+    <!-- Individual mini-reflections -->
+    <div class="section-header" style="padding:24px 0 16px;">
+      <div class="section-title" style="font-size:11px;">── EACH PLAYER'S FINAL INSIGHT ──</div>
+    </div>
+    <div class="member-reflection-cards fade-in">
+      <div class="reflect-card">
+        <img src="Manlapaz.jpg" id="photo-m1-ref" class="photo-img" alt="Member photo">
+        <div class="reflect-card-name">Manlapaz, Jhon Benedict</div>
+        <p class="reflect-card-text">Seeing my teammates’ reflections made me realize that every person is fighting different struggles and carrying different experiences that are not always visible on the surface. Even though we have different personalities, backgrounds, and ways of expressing ourselves, I noticed that many of us share similar fears, goals, and insecurities. It changed my perspective because I became more aware that identity is not simple—it is shaped by family, experiences, relationships, and personal challenges. <br> <br>Reading their reflections also helped me reflect more deeply on myself. I realized that some of the things I considered weaknesses, like being emotional, awkward, or struggling with discipline, are normal parts of being human. At the same time, I learned that everyone has their own way of growing and coping with life. This collaborative activity helped me appreciate individuality more while also understanding that people can connect through shared experiences and emotions.</p>
+      </div>
+      <div class="reflect-card">
+        <img src="cid.jpg" id="photo-m2-ref" class="photo-img" alt="Member photo">
+        <div class="reflect-card-name">Sidmanao, Juhn Lie</div>
+        <p class="reflect-card-text">Seeing my teammates’ reflections made me realize that we shared a same experience, Human connection, emotions, relationships, and memories beyond simply completing tasks or responsibilities. As I read about how each of us balances the physical demands of daily stress, the social complexities of interacting with others, and the digital exhaustion that comes from being constantly connected, I realized I wasn't alone in my struggles. <br> <br> It changed my perspective when I saw that we all have a spiritual dimension, a search for meaning and purpose that keeps us going even when we are burnt out. It got me reflecting deeply on my future self, understanding that development is not about knowing everything, but about having the bravery to change with others. It wasn’t just about discovering these specific dimensions of life, but it showed me that understanding our common vulnerabilities is what makes us more of a team and more of a person.</p>
+      </div>
+      <div class="reflect-card">
+        <img src="lord.jpg" id="photo-m3-ref" class="photo-img" alt="Member photo">
+        <div class="reflect-card-name">Macaya, Lord Janiery</div>
+        <p class="reflect-card-text">Seeing my teammates’ reflections changed the way I view my own identity because I realized that the self is deeply connected to the experiences and people around us. While reading their stories, I noticed that some of us shared similar struggles, dreams, and insecurities, yet we all responded to them differently. <br> <br>It made me understand that identity is not something fixed, but something continuously shaped by family, friendships, challenges, beliefs, and even online experiences. Their reflections also made me appreciate parts of myself that I often overlook, such as my ability to adapt and grow through difficulties. At the same time, I became more understanding of others because every person carries experiences that influence how they think and act. This activity helped me see that understanding other people can also lead to a deeper understanding of myself.</p>
+      </div>
+      <div class="reflect-card">
+        <img src="gab2.jpg" id="photo-m4-ref" class="photo-img" alt="Member photo">
+        <div class="reflect-card-name">Mintac, Gabriel</div>
+        <p class="reflect-card-text">Seeing my teammates’ reflections helped me realize that every person has different experiences, struggles, and dreams that shape their identity. It changed my perspective on my own identity because I became more aware of my strengths, weaknesses, and personal growth. <br> <br> I also learned that even though we have different stories in life, we all share similar goals such as improving ourselves and achieving success. Reading their reflections inspired me to appreciate my journey more and motivated me to continue becoming a better person.</p>
+      </div>
+      <div class="reflect-card">
+        <img src="raevin.jpg" id="photo-m5-ref" class="photo-img" alt="Member photo">
+        <div class="reflect-card-name">Constantino, Raevin</div>
+        <p class="reflect-card-text">Seeing my teammates’ reflections changed my perspective on my own identity because I realized that every person has different experiences, strengths, and struggles. Some of their stories were similar to mine, while others were very different. It helped me understand myself better and appreciate the things that make me unique. I also learned that identity is not just about how I see myself, but also how my experiences, family, friends, and environment shape who I am.</p>
+      </div>
+      <div class="reflect-card">
+        <img src="lengcon2.jpg" id="photo-m6-ref" class="photo-img" alt="Member photo">
+        <div class="reflect-card-name">Ojano, Lincoln Xavier</div>
+        <p class="reflect-card-text">Seeing their reflections made me realize how unique every person's identity is. No matter how similar you may be in hobbies, ideas, and interests, there are still many aspects in life that makes you realize how intricate a human life can be. This made me understand that no matter how wrong or right someone may be, their opinions and ideals depends really on how they have lived and we should respect it.</p>
+      </div>
+      <div class="reflect-card">
+        <img src="sunjiwo.jpeg" id="photo-m7-ref" class="photo-img" alt="Member photo">
+        <div class="reflect-card-name">Ramirez, John Ralph</div>
+        <p class="reflect-card-text">Seeing my teammates’ reflections made me realize that we are all navigating a delicate balancing act that feels both incredibly personal and surprisingly shared. I used to think my physical exhaustion was just a sign of poor time management, but reading their stories showed me that it’s often a byproduct of the high, sometimes unrelenting standards we hold ourselves to. Through our social interactions, I’ve learned that being vulnerable about our struggles actually builds more genuine trust than pretending to have all the answers. <br>It was also eye-opening to consider our digital existence—how much of our energy goes into navigating the noise of the online world versus the quiet reality of our mental fatigue—and how that contrasts with the spiritual depth we are all searching for, desiring a sense of purpose that goes deeper than just finishing a task. Ultimately, this has reshaped my vision for my future self; I now see that the version of me I want to become is not just defined by my grades or achievements, but by how well I learn to balance these human needs while staying present and supportive for the people around me.</p>
+      </div>
+    </div>
+
+    <!-- Victory screen -->
+    <div class="victory-banner">
+      <div class="victory-text">
+        🎉 COURSE COMPLETE! 🎉<br>
+        UNDERSTANDING THE SELF — GE1<br>
+        2ND SEMESTER 2025-2026
+      </div>
+      <div class="score-display">
+        <div class="score-item">
+          <span class="score-label">TEAM</span>
+          <span class="score-value">susMARIOsep</span>
+        </div>
+        <div class="score-item">
+          <span class="score-label">MEMBERS</span>
+          <span class="score-value">7 PLAYERS</span>
+        </div>
+        <div class="score-item">
+          <span class="score-label">WORLDS</span>
+          <span class="score-value">7 / 7 ✓</span>
+        </div>
+        <div class="score-item">
+          <span class="score-label">ENTRIES</span>
+          <span class="score-value">35 / 35 ✓</span>
+        </div>
+        <div class="score-item">
+          <span class="score-label">SCORE</span>
+          <span class="score-value" id="finalScore">000</span>
+        </div>
+      </div>
+      <div style="margin-top:24px;">
+        <a href="#home" class="pipe-btn gold" style="font-size:8px;">↑ PLAY AGAIN (BACK TO TOP)</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════ -->
+<footer>
+  <div class="pixel-ground" style="margin-bottom:20px;"></div>
+  <div class="footer-text">
+    <span>THE DIGITAL SCRAPBOOK — GROUP 2</span><br>
+    Understanding the Self (GE1) &nbsp;|&nbsp; 2nd Semester 2025–2026<br>
+    <span>Built with 🍄 and 🪙 by susMARIOsep</span><br><br>
+    © 2026 All reflections and content belong to their respective authors.
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════ -->
+<script>
+/* ── COIN COUNTER ── */
+let coins = 0;
+function addCoin() {
+  coins++;
+  const el = document.getElementById('coinCount');
+  if (el) el.textContent = String(coins).padStart(2, '0');
+  const fs = document.getElementById('finalScore');
+  if (fs) fs.textContent = String(coins * 100).padStart(3, '0');
+  // Spawn floating coin effect
+  const c = document.createElement('div');
+  c.textContent = '🪙';
+  c.style.cssText = `
+    position:fixed;
+    left:${Math.random()*80+10}%;
+    top:60%;
+    font-size:24px;
+    z-index:9999;
+    pointer-events:none;
+    animation:coinPop 0.8s ease-out forwards;
+  `;
+  document.body.appendChild(c);
+  setTimeout(() => c.remove(), 800);
+}
+
+/* ── COIN POP ANIMATION ── */
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes coinPop {
+    0%   { opacity:1; transform:translateY(0) scale(1); }
+    100% { opacity:0; transform:translateY(-80px) scale(1.5); }
+  }
+`;
+document.head.appendChild(style);
+
+/* ── SCROLL REVEAL ── */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+/* ── CHAR CARD SELECT ── */
+document.querySelectorAll('.char-card').forEach(card => {
+  card.addEventListener('click', function() {
+    document.querySelectorAll('.char-card').forEach(c => c.classList.remove('selected'));
+    this.classList.add('selected');
+    addCoin();
+  });
+});
+
+/* ── NAV ACTIVE STATE ── */
+const sections = document.querySelectorAll('section');
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 80) current = s.getAttribute('id');
+  });
+  navLinks.forEach(a => {
+    a.style.background = a.getAttribute('href') === '#' + current ? 'var(--mario-red)' : '';
+    a.style.borderColor = a.getAttribute('href') === '#' + current ? 'var(--coin-gold)' : 'transparent';
+    a.style.color = a.getAttribute('href') === '#' + current ? 'var(--coin-gold)' : 'white';
+  });
+});
+
+/* ── KONAMI CODE EASTER EGG ── */
+const konami = [38,38,40,40,37,39,37,39,66,65];
+let ki = 0;
+document.addEventListener('keydown', e => {
+  if (e.keyCode === konami[ki]) {
+    ki++;
+    if (ki === konami.length) {
+      ki = 0;
+      for(let i=0;i<10;i++) setTimeout(addCoin, i*80);
+      alert('🌟 SUPER STAR! +10 COINS! 🌟\nKonami Code activated!');
+    }
+  } else { ki = 0; }
+});
+
+</script>
+
+</body>
+</html>
